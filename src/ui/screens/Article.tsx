@@ -415,7 +415,7 @@ export function ArticleScreen() {
 
   return (
     <div className="wrap">
-      <TopNav crumbs={[{ label: 'בית', to: 'home' }, { label: name, to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'מאמר לתערוכה' }]} />
+      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: name, to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'מאמר לתערוכה' }]} />
       <header className="screen">
         <span className="eyebrow">שלב 09 · מאמר לתערוכה</span>
         <h1>{article?.title ?? 'מאמר'}</h1>

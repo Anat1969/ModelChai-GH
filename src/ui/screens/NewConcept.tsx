@@ -145,14 +145,14 @@ export function NewConcept() {
       <TopNav
         crumbs={
           project
-            ? [{ label: 'פרויקטים', to: 'projects' }, { label: project.title_he, to: 'project', params: { p: project.id, s: 'concept' } }, { label: 'גיבוש קונספט' }]
+            ? [{ label: 'פרויקטים', to: 'projects' }, { label: project.title_he, to: 'project', params: { p: project.id, s: 'concept' } }, { label: 'מושג למודל' }]
             : [{ label: 'פרויקטים', to: 'projects' }, { label: 'מושג חדש' }]
         }
       />
       <header className="screen">
         <span className="eyebrow">מתמטיקה הפוכה</span>
         <h1>{project ? `מושג ל${project.title_he}` : 'מושג חדש'}</h1>
-        {project && <p className="hint">שלב 03 בפרויקט. השימוש וההקשר הגיעו מהשלבים הקודמים, ואפשר לשנות אותם. המתכון נשמר בפרויקט כגרסה הראשונה.</p>}
+        {project && <p className="hint">שלב 05 בפרויקט, המודל. השימוש וההקשר הגיעו מהשלבים הקודמים, ואפשר לשנות אותם. המתכון נשמר בפרויקט כגרסה הראשונה.</p>}
         <p className="lead">
           מקלידים מושג מתמטי. Claude מתרגם אותו למתכון גאומטרי, המנוע בונה ממנו מודל ערום, והסטודיו נפתח לכיול. המבנה לא מצייר את
           המושג, הוא בונה אותו.

@@ -25,6 +25,8 @@ export interface PosterEdits {
   imageId?: string
   /** Tone of the page: dark ground with light text, or light ground with dark text. */
   tone?: 'dark' | 'light'
+  /** The model's line: a small box in the image's corner, or none. It never covers the image (DECISIONS.md 152). */
+  line?: 'corner' | 'none'
 }
 
 export interface PosterImage extends WorkImage {
@@ -59,6 +61,7 @@ export interface Poster {
   imageLabel: string
   video: string | null
   tone: 'dark' | 'light'
+  line: 'corner' | 'none'
   gaps: string[]
 }
 
@@ -152,6 +155,7 @@ export function buildPoster(w: WorkState, e: PosterEdits = {}): Poster {
     imageLabel: image ? (image.kind === 'photo' ? 'צילום: להשלמת קרדיט' : image.kind === 'reference' ? 'השראה' : 'הדמיה') : '',
     video,
     tone: e.tone ?? 'dark',
+    line: e.line ?? 'corner',
     gaps,
   }
 }

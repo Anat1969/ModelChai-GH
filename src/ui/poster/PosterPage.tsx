@@ -1,6 +1,6 @@
 /**
  * The flyer page itself, A4 at 96 dpi (794×1123). The image fills the top two thirds and fades into the ground;
- * the model's line, computed from its equation, lies over it in the accent color; the title stands on the border
+ * the model's line, computed from its equation, sits small in the image's corner and never covers it; the title stands on the border
  * between image and ground. Below, two columns and a foot. The accent is one color, taken from the image.
  */
 import type { LoadedImage } from '../../dossier/images'
@@ -25,7 +25,8 @@ export function PosterPage({ poster: p, image, accent, figure, qr }: { poster: P
     <section className="pf-page" data-tone={p.tone} data-testid="poster-page" style={{ background: ground, color: ink, ['--acc' as string]: acc, ['--soft' as string]: soft, ['--ground' as string]: ground }}>
       <div className="pf-image">
         {image ? <img src={image.dataUrl} alt="" /> : <div className="pf-image-empty">אין עדיין תמונה בפרויקט</div>}
-        {figure && (
+        {figure && p.line === 'corner' && (
+          <figure className="pf-line-box" data-testid="pf-line-box">
           <svg className="pf-line" viewBox="0 0 240 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
             {/* Each line twice: a dark halo under the accent, so it reads on a bright sky and on a dark ground alike.
                 Strokes are attributes, not CSS, so the export draws them exactly as the screen does. */}
@@ -46,6 +47,8 @@ export function PosterPage({ poster: p, image, accent, figure, qr }: { poster: P
               />
             ))}
           </svg>
+          <figcaption>הקו של המודל</figcaption>
+          </figure>
         )}
         <div className="pf-fade" />
         {p.kicker && <p className="pf-kicker">{p.kicker}</p>}
@@ -74,7 +77,7 @@ export function PosterPage({ poster: p, image, accent, figure, qr }: { poster: P
             <p className="pf-dna">
               <strong>ה־DNA של המודל</strong>
               {p.dna}
-              {figure && <span className="pf-line-note"> הקו שעל התמונה: {p.modelName}, מחושב מהמשוואה שלו.</span>}
+              {figure && p.line === 'corner' && <span className="pf-line-note"> הקו שבפינת התמונה: {p.modelName}, מחושב מהמשוואה שלו.</span>}
             </p>
           )}
         </div>
