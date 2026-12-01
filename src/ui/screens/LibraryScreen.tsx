@@ -39,7 +39,7 @@ export function LibraryScreen() {
   const title = source?.recipe.narrative.name_he ?? project?.title_he ?? 'ספרייה'
   return (
     <div className="wrap">
-      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: project?.title_he ?? 'פרויקט' }, { label: 'ספרייה' }]} />
+      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: project?.title_he ?? 'פרויקט', to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'ספרייה' }]} />
       <header className="screen">
         <span className="eyebrow">ספרייה · {source ? [source.recipe.concept.name_he, source.recipe.concept.name].join(' · ') : project?.concept}</span>
         <h1>{title}</h1>

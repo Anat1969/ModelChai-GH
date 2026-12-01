@@ -109,7 +109,7 @@ export function CollectionScreen() {
   const title = recipe?.narrative.name_he ?? data?.project.title_he ?? 'קולקציה'
   return (
     <div className="wrap">
-      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: data?.project.title_he ?? 'פרויקט' }, { label: 'קולקציה' }]} />
+      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: data?.project.title_he ?? 'פרויקט', to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'קולקציה' }]} />
       <header className="screen">
         <span className="eyebrow">קולקציה · {recipe ? [recipe.concept.name_he, recipe.concept.name].join(' · ') : (data?.project.concept ?? '')}</span>
         <h1>{title}</h1>
@@ -244,10 +244,10 @@ export function CollectionScreen() {
                     )}
                   </p>
                 )}
-                {s.id === 'render' && count('render') === 0 && <p className="hint">עוד אין הדמיה. רינדור מלא של מבט נבחר מגיע בשלב הבא, ובינתיים אפשר להעלות תמונות מהפרומפט בספרייה.</p>}
+                {s.id === 'render' && count('render') === 0 && <p className="hint">עוד אין הדמיה. בסטודיו, מתחת למודל, "הדמיה" מרנדרת את המבט שעל המסך ושומרת אותו כאן.</p>}
                 {s.id === 'print' && count('print') === 0 && (
                   <p className="hint">
-                    עוד אין קובץ הדפסה. בסטודיו, בלשונית "שמירה", "קובץ להדפסה" מכין קובץ אטום בגודל במילימטרים ובודק את עובי הדופן.{' '}
+                    עוד אין קובץ הדפסה. בסטודיו, בלשונית "הדפסה" מכין קובץ אטום בגודל במילימטרים ובודק את עובי הדופן.{' '}
                     {data.latest && (
                       <button type="button" onClick={() => toStudio()}>
                         לסטודיו

@@ -3372,13 +3372,35 @@ button.reset:disabled {
   color: var(--soft);
   border-block-end: 1px dashed var(--soft);
 }
-.pf-line {
+/* The model's line: a small box in the image's corner, above the fade, so the photograph stays whole. */
+.pf-line-box {
   position: absolute;
-  inset-block-start: 8%;
-  inset-inline-start: 6%;
-  inline-size: 88%;
-  block-size: 70%;
-  opacity: 0.9;
+  inset-block-start: 72px;
+  inset-inline-end: 48px;
+  inline-size: 22%;
+  margin: 0;
+  padding: 6px 8px 4px;
+  background: rgb(0 0 0 / 0.42);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pf-page[data-tone='light'] .pf-line-box {
+  background: rgb(255 255 255 / 0.72);
+}
+.pf-line {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+}
+.pf-line-box figcaption {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+}
+.pf-page[data-tone='light'] .pf-line-box figcaption {
+  color: #15171a;
 }
 .pf-fade {
   position: absolute;

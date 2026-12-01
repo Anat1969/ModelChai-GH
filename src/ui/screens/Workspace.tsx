@@ -504,7 +504,7 @@ export function Workspace() {
               <div className="jw-materials">
                 <h3>מבטים ריאליסטיים</h3>
                 <Gallery images={state.stills.realistic} />
-                {state.stills.realistic.length === 0 && <p className="hint">בסטודיו, בלשונית "סביבה", "הקפאת מבט" שומרת את מה שעל המסך בשלב הזה.</p>}
+                {state.stills.realistic.length === 0 && <p className="hint">בסטודיו, ברמה הריאליסטית, "הקפאת מבט" שמתחת למודל שומרת את מה שעל המסך בשלב הזה.</p>}
                 <p className="hint">מחושב: מיקום השמש והצל לפי תאריך ומקום, ומשקל לפי צפיפות החומר. מומחש בלבד: מרקם, מזג אוויר ורוח.</p>
                 {latest ? (
                   <button type="button" className="primary" onClick={() => toStudio('scene')}>

@@ -180,7 +180,7 @@ export function PosterScreen() {
 
   return (
     <div className="wrap">
-      <TopNav crumbs={[{ label: 'בית', to: 'home' }, { label: name, to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'פלייר לתערוכה' }]} />
+      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: name, to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'פלייר לתערוכה' }]} />
       <header className="screen">
         <span className="eyebrow">שלב 9 · תיעוד לתערוכה</span>
         <h1>פלייר לתערוכה</h1>
@@ -234,6 +234,18 @@ export function PosterScreen() {
                 </label>
               ))}
             </fieldset>
+
+            {figure && (
+              <fieldset className="pf-choice">
+                <legend>קו המודל</legend>
+                {(['corner', 'none'] as const).map((v) => (
+                  <label key={v}>
+                    <input type="radio" name="pf-line" checked={poster.line === v} onChange={() => edit({ line: v })} data-testid={`pf-line-${v}`} />{' '}
+                    {v === 'corner' ? 'קטן, בפינת התמונה' : 'בלי קו'}
+                  </label>
+                ))}
+              </fieldset>
+            )}
 
             {poster.images.length > 1 && (
               <div className="field">

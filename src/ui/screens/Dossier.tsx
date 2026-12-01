@@ -446,7 +446,7 @@ export function DossierScreen() {
   const projectCrumb = src?.collection.project.title_he ?? 'פרויקט'
   return (
     <div className="wrap">
-      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: projectCrumb }, { label: 'קולקציה', to: 'collection', params: projectId ? { p: projectId } : undefined }, { label: 'מסמך' }]} />
+      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: projectCrumb, to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'קולקציה', to: 'collection', params: projectId ? { p: projectId } : undefined }, { label: 'מסמך' }]} />
       <header className="screen">
         <span className="eyebrow">מסמך פרויקט · {dossier?.concept ?? ''}</span>
         <h1>{title}</h1>

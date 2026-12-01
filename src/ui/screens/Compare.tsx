@@ -167,7 +167,7 @@ export function Compare() {
 
   return (
     <div className="wrap">
-      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: title || 'פרויקט' }, { label: 'השוואה' }]} />
+      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: title || 'פרויקט', ...(sides?.[0].version.project_id ? { to: 'project' as const, params: { p: sides[0].version.project_id } } : {}) }, { label: 'השוואה' }]} />
       <header className="screen">
         <span className="eyebrow">השוואה</span>
         <h1>שתי גרסאות, אותה מצלמה</h1>

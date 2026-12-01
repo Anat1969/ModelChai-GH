@@ -460,7 +460,17 @@ const flyer = await page.evaluate(() => ({
   label: document.querySelector('.pf-label')?.textContent,
   acc: getComputedStyle(document.querySelector('.pf-page')).getPropertyValue('--acc'),
 }))
-check('the flyer stands on the project: title, the model line over the image, four properties of the model, a code to the video', flyer.t1 && flyer.t2 && flyer.items === 4 && flyer.line && flyer.qr && !!flyer.label, JSON.stringify(flyer))
+check('the flyer stands on the project: title, the model line in the image\'s corner, four properties of the model, a code to the video', flyer.t1 && flyer.t2 && flyer.items === 4 && flyer.line && flyer.qr && !!flyer.label, JSON.stringify(flyer))
+// The model's line is a small box in the corner; it never covers the photograph (DECISIONS.md 152).
+const lineShare = await page.evaluate(() => {
+  const box = document.querySelector('[data-testid=pf-line-box]')?.getBoundingClientRect(), img = document.querySelector('.pf-image').getBoundingClientRect()
+  return box ? (box.width * box.height) / (img.width * img.height) : 1
+})
+check('the model line covers under 6% of the image', lineShare < 0.06, `${(lineShare * 100).toFixed(1)}%`)
+await page.click('[data-testid=pf-line-none]')
+const lineGone = await page.waitForFunction(() => !document.querySelector('[data-testid=pf-line-box]'), null, { timeout: 10000 }).then(() => true, () => false)
+check('the line can be left out, and the choice is kept', lineGone && (await until(() => project()?.article?.poster?.line === 'none')))
+await page.click('[data-testid=pf-line-corner]')
 await page.fill('[data-testid=pf-verse]', 'קו אחד\nמקיף שלוש פעמים\nוחוזר אל הים')
 check('a rewritten part is kept on the project', await until(() => project()?.article?.poster?.verse?.startsWith('קו אחד')))
 await page.screenshot({ path: shots + 'journey-flyer-screen.png' })
