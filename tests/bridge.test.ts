@@ -18,6 +18,18 @@ describe('bridge to "מושג מתמטי" (DECISIONS.md 143)', () => {
     expect(mobius.fit).toEqual({ level: 'partial', word: 'נבנה בקירוב', note: expect.any(String) })
   })
 
+  it('publishes the architectural recipe of every model that has an example (DECISIONS.md 152)', () => {
+    for (const m of MODELS) {
+      const a = b.models.find((x) => x.id === m.id)!.architecture
+      if (!m.fit.example) { expect(a).toBeNull(); continue }
+      expect(a, m.id).not.toBeNull()
+      expect(a!.example).toBe(m.fit.example)
+      expect(a!.name_he.length, m.id).toBeGreaterThan(2)
+      expect(['sweep', 'parametric_surface', 'tiling']).toContain(a!.generator.type)
+    }
+    expect(b.models.find((x) => x.id === 'riemann')!.architecture!.generator.params.count).toBe(24)
+  })
+
   it('finds the concepts that link to a model, the same concept first', () => {
     const concept = (slug: string, models: MusagConcept['models']) => ({ slug, models }) as MusagConcept
     const list = [concept('golden-ratio', [{ id: 'golden_spiral', relation: 'near', why: 'φ' }]), concept('spiral', [{ id: 'golden_spiral', relation: 'same', why: 'x' }])]

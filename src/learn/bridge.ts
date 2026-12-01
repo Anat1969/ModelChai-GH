@@ -5,6 +5,7 @@
  */
 import { FIT_WORD, MODELS } from './atlas'
 import { TRAITS } from './traits'
+import { EXAMPLES } from '../data/examples'
 
 export const SITE = 'https://math-creator.vercel.app'
 export const MUSAG_SITE = 'https://musag-matemati-gh.vercel.app'
@@ -25,7 +26,28 @@ export function buildBridge() {
       limits: m.limits,
       fit: { level: m.fit.level, word: FIT_WORD[m.fit.level], note: m.fit.note },
       url: `${SITE}/#/learn?m=${encodeURIComponent(m.id)}`,
+      architecture: architectureOf(m.fit.example),
     })),
+  }
+}
+
+/**
+ * The architectural model of an atlas model: its ready example recipe, so a reader builds the same building with
+ * the same numbers (DECISIONS.md 152). Only the shape and the bare level: the realistic level stays here.
+ */
+export function architectureOf(exampleId: string | undefined) {
+  const ex = EXAMPLES.find((e) => e.id === exampleId)
+  if (!ex) return null
+  const r = ex.recipe as Record<string, any>
+  return {
+    example: ex.id,
+    name_he: r.narrative.name_he as string,
+    use: (r.concept.use ?? null) as string | null,
+    context: (r.concept.context_hint ?? null) as string | null,
+    maxim: (r.narrative.maxim ?? null) as string | null,
+    insight: (r.narrative.insight ?? null) as string | null,
+    generator: r.generator,
+    bare: r.bare,
   }
 }
 

@@ -11,7 +11,7 @@
       "scale_along_path": 1.0
     }
   },
-  "bare": { "mode": "solid", "section_center_height": 3.6, "highlight": ["edges"] },
+  "bare": { "mode": "solid", "section_center_height": 6, "highlight": ["edges"] },
   "realistic": {
     "site": { "lat": 31.8, "lon": 34.65, "name": "Ashdod" },
     "datetime": "2026-04-02T10:00:00+03:00",
