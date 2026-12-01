@@ -7,12 +7,10 @@
  * reaches the device.
  */
 import { useState } from 'react'
-import { capture, frameName, STILL, STILL_QUALITY, STILL_TYPE, type Frame } from '../../capture/frame'
-import { paint, settle } from '../../capture/settle'
-import { addItem, stageOfView, type Stage } from '../../data/collection'
+import { capture, STILL_TYPE, type Frame } from '../../capture/frame'
+import { keepStill, takeStill, type Taken } from '../../capture/stills'
 import { download } from '../download'
 import { navigate } from '../router'
-import { anchorVersion, currentView } from '../saveCurrent'
 import { useStudio } from '../store'
 import { PathStatus } from './pathSlot'
 
@@ -37,49 +35,24 @@ export function FreezeControl({ mode = 'freeze' }: { mode?: keyof typeof MODES }
   const [state, setState] = useState<State>({ status: 'idle' })
 
   const run = async () => {
-    const draw = mode === 'freeze' ? capture.render : capture.beauty
-    if (!draw) return setState({ status: 'failed', message: 'חלון המודל עדיין לא מוכן. אפשר לנסות שוב בעוד רגע.' })
+    if (!(mode === 'freeze' ? capture.render : capture.beauty)) return setState({ status: 'failed', message: 'חלון המודל עדיין לא מוכן. אפשר לנסות שוב בעוד רגע.' })
     setState({ status: 'busy', step: m.busy })
-    // The view first, before anything can move the camera; then one painted frame, so the button shows it is
-    // working before the large draw holds the page.
-    const onScreen = currentView()
-    const levelBefore = useStudio.getState().level
-    const view = mode === 'render' ? { ...onScreen, level: 'realistic' as const } : onScreen
-    const stage: Stage = mode === 'render' ? 'render' : stageOfView(view)
-    await paint()
-    let frame: Frame
+    if (mode === 'render') useStudio.setState({ recording: 'מרנדר הדמיה' })
+    let t: Taken
     try {
-      if (mode === 'render' && levelBefore !== 'realistic') {
-        useStudio.setState({ recording: 'מרנדר הדמיה' })
-        useStudio.getState().set('level', 'realistic')
-        await settle()
-      }
-      frame = await draw({ ...STILL, type: STILL_TYPE, quality: STILL_QUALITY })
+      t = await takeStill(mode)
     } catch (e) {
       return setState({ status: 'failed', message: `${mode === 'render' ? 'הרינדור' : 'הצילום'} נכשל: ${e instanceof Error ? e.message : String(e)}. אפשר לנסות שוב.` })
     } finally {
-      if (mode === 'render') {
-        useStudio.setState({ recording: null })
-        if (levelBefore !== 'realistic') useStudio.getState().set('level', levelBefore)
-      }
+      if (mode === 'render') useStudio.setState({ recording: null })
     }
-    const recipeId = ((useStudio.getState().validRecipe?.meta as { id?: string } | undefined)?.id ?? 'model').replace(/[^a-z0-9-]/g, '')
-    const name = frameName(recipeId, mode === 'render' ? 'render' : view.level, new Date(), 'jpg')
-    const local = (message: string) => {
-      download(frame.blob, STILL_TYPE, name)
-      setState({ status: 'local', frame, message })
-    }
-
     setState({ status: 'busy', step: 'שומר את הגרסה' })
-    const anchor = await anchorVersion(m.note)
-    if (!anchor.ok) return local(`${anchor.message} התמונה ירדה למכשיר.`)
-    setState({ status: 'busy', step: 'מעלה לקולקציה' })
-    try {
-      await addItem({ kind: 'still', projectId: anchor.projectId, versionId: anchor.versionId, stage, view, blob: frame.blob, ext: 'jpg' })
-      setState({ status: 'done', frame, name, projectId: anchor.projectId, savedVersion: anchor.savedVersion, stage: STAGE_LABEL[stage] ?? stage })
-    } catch (e) {
-      local(`${e instanceof Error ? e.message : String(e)} התמונה ירדה למכשיר.`)
+    const kept = await keepStill(t, m.note)
+    if (!kept.ok) {
+      download(t.frame.blob, STILL_TYPE, t.name)
+      return setState({ status: 'local', frame: t.frame, message: `${kept.message} התמונה ירדה למכשיר.` })
     }
+    setState({ status: 'done', frame: t.frame, name: t.name, projectId: kept.projectId, savedVersion: kept.savedVersion, stage: STAGE_LABEL[t.stage] ?? t.stage })
   }
 
   const busy = state.status === 'busy'

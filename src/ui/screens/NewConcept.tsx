@@ -81,7 +81,8 @@ export function NewConcept() {
     if (project) {
       load(recipe, `concept:${concept}`, { concept, startedAt, attempts, warnings }, { project, versionId: null, view: null, dirty: true })
       navigate('studio')
-      void saveWhenBuilt('המתכון הראשון מהמושג')
+      // Then the whole package is made from it, with no further clicks (DECISIONS.md 153).
+      void saveWhenBuilt('המתכון הראשון מהמושג').then(async (ok) => ok && (await import('../../auto/produce')).produce())
       return
     }
     load(recipe, `concept:${concept}`, { concept, startedAt, attempts, warnings })

@@ -3684,3 +3684,56 @@ button.reset:disabled {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- automatic production (DECISIONS.md 153) ---------- */
+.produce {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  inline-size: 100%;
+}
+.produce-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.produce-head h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.produce-head .hint {
+  margin: 0;
+}
+.produce-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.produce-steps li {
+  display: grid;
+  grid-template-columns: 5.5em 5em minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: 14px;
+  border-block-start: 1px solid var(--hairline);
+  padding-block-start: 4px;
+}
+.produce-status {
+  font-family: var(--f-data);
+  font-size: 12px;
+  color: var(--muted);
+}
+.produce-steps li[data-status='running'] .produce-status,
+.produce-steps li[data-status='done'] .produce-status {
+  color: var(--ink);
+  font-weight: 600;
+}
+.produce-steps li[data-status='failed'] {
+  border-inline-start: 3px solid var(--ink);
+  padding-inline-start: 6px;
+}
