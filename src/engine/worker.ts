@@ -6,7 +6,7 @@ import { buildClosedMesh } from './sweep/closedMesh'
 import { buildSurfaceClosedMesh } from './surface/build'
 import { buildTilingClosedMesh } from './tiling/build'
 import { parseRecipe } from '../recipe/schema'
-import { exportFile, printFiles, type ExportFile, type ExportFormat, type PrintFiles } from './export'
+import { exportFile, integralFile, printFiles, type ExportFile, type ExportFormat, type IntegralFile, type PrintFiles } from './export'
 import type { PrintOptions } from './export/print'
 import type { SolidMesh } from './types'
 
@@ -18,6 +18,10 @@ const api = {
   async printFiles(input: unknown, opts: PrintOptions): Promise<PrintFiles | { error: string }> {
     const f = await printFiles(input, opts)
     return 'error' in f ? f : transfer(f, [f.stl.bytes.buffer as ArrayBuffer, f.threeMf.bytes.buffer as ArrayBuffer])
+  },
+  integralFile(input: unknown): IntegralFile | { error: string } {
+    const f = integralFile(input)
+    return 'bytes' in f ? transfer(f, [f.bytes.buffer as ArrayBuffer]) : f
   },
   build(input: unknown): BuildResult {
     const r = build(input)

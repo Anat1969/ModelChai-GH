@@ -3684,3 +3684,86 @@ button.reset:disabled {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The integral print (DECISIONS.md 154): the one place the integral and marker colors appear. */
+.integral-panel {
+  border-inline-start: 4px solid var(--integral);
+}
+.integral-insight {
+  font-size: 18px;
+  line-height: 1.6;
+  margin: 0 0 var(--space-3);
+}
+.integral-insight b {
+  font-weight: 700;
+  color: var(--integral);
+}
+mark {
+  background: linear-gradient(transparent 35%, var(--marker) 35%, var(--marker) 92%, transparent 92%);
+  color: inherit;
+  font-weight: 700;
+  padding: 0 2px;
+}
+.integral-figure {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  margin-block: var(--space-2);
+}
+.integral-label {
+  font: 600 6px var(--f-data);
+  fill: var(--ink);
+}
+.integral-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+.integral-facts dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.integral-facts dd {
+  margin: 0;
+  white-space: nowrap;
+  font: 600 18px var(--f-data);
+  font-variant-numeric: tabular-nums;
+}
+.integral-facts dd b {
+  color: var(--integral);
+}
+.integral-facts small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.integral-download {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: start;
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  padding: var(--space-3) var(--space-4);
+}
+.integral-download strong {
+  display: block;
+  font-size: 20px;
+}
+.integral-download small {
+  font-weight: 400;
+  font-size: 14px;
+  opacity: 0.85;
+}
+.integral-glyph {
+  flex: none;
+  width: 56px;
+  height: 36px;
+}
+@media (max-width: 480px) {
+  .integral-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
