@@ -6,7 +6,7 @@
  */
 import { wrap, releaseProxy, type Remote } from 'comlink'
 import type { BuildResult } from './build'
-import type { ExportFile, ExportFormat, PrintFiles } from './export'
+import type { ExportFile, ExportFormat, IntegralFile, PrintFiles } from './export'
 import type { PrintOptions } from './export/print'
 import type { EngineApi } from './worker'
 
@@ -24,6 +24,8 @@ export interface EngineClient {
   exportFile(input: unknown, format: ExportFormat): Promise<ExportFile | { error: string }>
   /** The model ready for a home printer, with its checks. Beside the build queue, like an export. */
   printFiles(input: unknown, opts: PrintOptions): Promise<PrintFiles | { error: string }>
+  /** The integral under the Riemann curve as one printable solid, 100 × 40 mm. */
+  integralFile(input: unknown): Promise<IntegralFile | { error: string }>
   /** Number of builds the Worker actually ran. Used to prove that switching levels never rebuilds. */
   readonly buildCount: number
   dispose(): void
@@ -63,6 +65,9 @@ export function createEngineClient(worker: Worker): EngineClient {
     },
     printFiles(input, opts) {
       return remote.printFiles(input, opts) as Promise<PrintFiles | { error: string }>
+    },
+    integralFile(input) {
+      return remote.integralFile(input) as Promise<IntegralFile | { error: string }>
     },
     get buildCount() {
       return buildCount

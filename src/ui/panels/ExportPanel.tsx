@@ -4,6 +4,7 @@ import { viewport } from '../../scene/Viewport'
 import { download } from '../download'
 import { engine } from '../engine'
 import { useStudio } from '../store'
+import { IntegralExport } from './IntegralExport'
 
 /** A format is a design decision: each button says what the file keeps and where it goes (docs/DNA.md). */
 const FORMATS: { id: ExportFormat | 'png'; label: string; note: string }[] = [
@@ -46,20 +47,23 @@ export function ExportPanel() {
   }
 
   return (
-    <section className="panel" aria-labelledby="export-title">
-      <h2 id="export-title">ייצוא</h2>
-      <div className="exports">
-        {FORMATS.map((f) => (
-          <button key={f.id} type="button" disabled={!recipe || busy !== null} onClick={() => run(f.id)} data-testid={`export-${f.id}`}>
-            <span>{busy === f.id ? `מכין ${f.label}` : f.label}</span>
-            <small>{f.note}</small>
-          </button>
-        ))}
-      </div>
-      <p className="hint">להדפסה: "קובץ להדפסה" למעלה. הוא מוקטן לגודל במילימטרים, אטום, ובודק את עובי הדופן.</p>
-      <p className="hint" role="status" data-testid="export-status">
-        {message}
-      </p>
-    </section>
+    <>
+      <IntegralExport />
+      <section className="panel" aria-labelledby="export-title">
+        <h2 id="export-title">ייצוא</h2>
+        <div className="exports">
+          {FORMATS.map((f) => (
+            <button key={f.id} type="button" disabled={!recipe || busy !== null} onClick={() => run(f.id)} data-testid={`export-${f.id}`}>
+              <span>{busy === f.id ? `מכין ${f.label}` : f.label}</span>
+              <small>{f.note}</small>
+            </button>
+          ))}
+        </div>
+        <p className="hint">להדפסה: "קובץ להדפסה" למעלה. הוא מוקטן לגודל במילימטרים, אטום, ובודק את עובי הדופן.</p>
+        <p className="hint" role="status" data-testid="export-status">
+          {message}
+        </p>
+      </section>
+    </>
   )
 }
