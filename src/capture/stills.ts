@@ -1,6 +1,6 @@
 /**
  * One 3600 × 2400 image from the model window, kept on its step of the collection (DECISIONS.md 84–86, 91).
- * Shared by the path's "הקפאת מבט" and "הדמיה" buttons and by the automatic production (DECISIONS.md 153), so a
+ * Shared by the path's "הקפאת מבט" and "הדמיה" buttons and by the automatic production (DECISIONS.md 155), so a
  * frozen view is made the same way whoever asks for it.
  */
 import { addItem, stageOfView, type Stage } from '../data/collection'

@@ -1,5 +1,5 @@
 /**
- * The automatic production's plan (DECISIONS.md 153): its steps, and what is still missing for a version.
+ * The automatic production's plan (DECISIONS.md 155): its steps, and what is still missing for a version.
  * Pure: no React, no three.js, no network.
  */
 import type { LibraryItem } from '../data/library'
