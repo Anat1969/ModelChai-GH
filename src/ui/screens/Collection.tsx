@@ -13,6 +13,7 @@ import { useOnReturn } from '../freshness'
 import { EmailLogin } from '../panels/EmailLogin'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
+import { ScreenIntro } from '../ScreenIntro'
 import { ProjectBar } from '../ProjectBar'
 import { stageOf } from '../../journey/stages'
 
@@ -115,7 +116,7 @@ export function CollectionScreen() {
       <header className="screen">
         <span className="eyebrow">קולקציה · {recipe ? [recipe.concept.name_he, recipe.concept.name].join(' · ') : (data?.project.concept ?? '')}</span>
         <h1>{title}</h1>
-        <p className="lead">הדרך של המושג ממופשט לפיגורטיבי, בשש תחנות. המספר של כל תחנה הוא השלב שלה במסלול הפרויקט. כל מבט קפוא נשמר בשלב שלו, עם הגרסה ונקודת המבט שיצרו אותו.</p>
+        <ScreenIntro projectId={projectId} text={<>הדרך של המושג ממופשט לפיגורטיבי, בשש תחנות. המספר של כל תחנה הוא השלב שלה במסלול הפרויקט. כל מבט קפוא נשמר בשלב שלו, עם הגרסה ונקודת המבט שיצרו אותו.</>} />
         {data && (
           <div className="toolbar compact">
             {data.latest && (

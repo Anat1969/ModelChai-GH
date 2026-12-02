@@ -18,6 +18,7 @@ import type { Built } from '../params'
 import { navigate, useParam } from '../router'
 import type { Level } from '../store'
 import { TopNav } from '../TopNav'
+import { ScreenIntro } from '../ScreenIntro'
 import { ProjectBar } from '../ProjectBar'
 
 type Side = { version: VersionRow & { recipe: Record<string, unknown> }; recipe: Built; result: BuildSuccess }
@@ -173,7 +174,7 @@ export function Compare() {
       <header className="screen">
         <span className="eyebrow">השוואה</span>
         <h1>שתי גרסאות, אותה מצלמה</h1>
-        <p className="lead">סיבוב או קירוב באחד החלונות מזיז את שניהם. המדדים שהשתנו ביותר מחצי אחוז מודגשים.</p>
+        <ScreenIntro projectId={sides?.[0].version.project_id} text={<>סיבוב או קירוב באחד החלונות מזיז את שניהם. המדדים שהשתנו ביותר מחצי אחוז מודגשים.</>} />
       </header>
 
       {error && (

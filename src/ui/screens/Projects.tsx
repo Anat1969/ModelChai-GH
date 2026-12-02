@@ -10,6 +10,7 @@ import { ensureSession, type SessionState } from '../../data/supabase'
 import { EmailLogin } from '../panels/EmailLogin'
 import { navigate } from '../router'
 import { TopNav } from '../TopNav'
+import { ScreenIntro } from '../ScreenIntro'
 import { ExamplesGallery } from '../panels/ExamplesGallery'
 
 type Load = { status: 'loading' } | { status: 'ready'; projects: ProjectSummary[] } | { status: 'error'; message: string }
@@ -114,7 +115,7 @@ export function Projects() {
       <header className="screen">
         <span className="eyebrow">מתמטיקה הפוכה</span>
         <h1>פרויקטים</h1>
-        <p className="lead">כל מושג שנשמר, עם הצילום האחרון שלו. כל שמירה היא גרסה שלא משתנה, ואפשר להעמיד שתיים זו לצד זו.</p>
+        <ScreenIntro projectId={null} text={<>כל מושג שנשמר, עם הצילום האחרון שלו. כל שמירה היא גרסה שלא משתנה, ואפשר להעמיד שתיים זו לצד זו.</>} />
         <div className="toolbar">
           <button type="button" className="primary" onClick={() => navigate('new')} data-testid="new-concept">
             מושג חדש

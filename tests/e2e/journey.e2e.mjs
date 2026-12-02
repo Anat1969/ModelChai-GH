@@ -578,12 +578,16 @@ check(
 
 // 10d. The project bar (DECISIONS.md 162): the same four parts on every screen of the project, the current one marked
 const bars = []
+const nexts = []
 for (const [route, part] of [['project', 'concept'], ['collection', 'outputs'], ['poster', 'outputs'], ['dossier', 'outputs'], ['article', 'publish'], ['library', 'model']]) {
   await open(page, `#/${route}?p=${P}`)
   const bar = await page.waitForSelector('[data-testid=projectbar]', { timeout: 30000 }).then((e) => e.evaluate((n) => ({ active: n.dataset.active, parts: n.querySelectorAll('.pb-parts a').length })), () => null)
   bars.push(`${route}:${bar?.active}/${bar?.parts}`)
+  // DECISIONS.md 164: every screen after the project page says what comes next.
+  if (route !== 'project') nexts.push(`${route}>${(await page.$eval('[data-testid=next-step-link]', (a) => a.textContent).catch(() => 'none'))}`)
 }
 check('every screen of the project has the project bar, with its part marked', bars.join(' ') === 'project:concept/4 collection:outputs/4 poster:outputs/4 dossier:outputs/4 article:publish/4 library:model/4', bars.join(' '))
+check('every screen of the project names its next step', nexts.every((n) => !n.endsWith('>none')) && nexts.includes('collection>08 הכנה להצגה: הפלייר'), nexts.join(' | '))
 await page.click('[data-testid=pb-model]')
 check('the model part opens the studio on the latest version', await page.waitForFunction(() => location.hash.startsWith('#/studio?v='), null, { timeout: 30000 }).then(() => true, () => false))
 await page.waitForSelector('[data-testid=projectbar][data-active=model]', { timeout: 30000 })

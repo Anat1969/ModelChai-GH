@@ -658,6 +658,23 @@ select {
   outline-offset: 2px;
 }
 
+/* ---------- what you do here, and the next step (DECISIONS.md 164) ---------- */
+.screen-intro .lead {
+  margin-block-end: 6px;
+}
+.next-step {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.next-step a {
+  font-weight: 600;
+  color: var(--ink);
+}
+.titleband .next-step {
+  white-space: nowrap;
+}
+
 /* ---------- form ---------- */
 .field {
   display: flex;
