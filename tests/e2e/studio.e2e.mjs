@@ -173,14 +173,15 @@ try {
     check(`camera ${c} applies without a notice`, !notice)
   }
   // ---------- edge tracer and moving section plane ----------
+  // They are folded under the model with the navigation (DECISIONS.md 163).
+  await page.click('[data-testid=view-more] summary')
   await page.click('text=מעקב אחרי הקצה')
   await page.waitForSelector('.stage-status', { timeout: 10000 })
   const trace = await page.textContent('.stage-status')
   check('edge tracer reports the lap', /הקפה 1 מתוך 3/.test(trace), trace)
   await page.click('text=עצירת המעקב')
   await page.click('[data-testid=camera-aerial]')
-  // The moving section lives in the "צורה" tab, beside the shape it cuts.
-  await page.click('[data-testid=tab-shape]')
+  // The moving section sits with the view's other tools, under the model.
   await page.check('[data-testid=section-toggle]')
   await page.waitForTimeout(1200)
   const readout = await page.textContent('[data-testid=section-readout]')

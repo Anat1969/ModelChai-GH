@@ -81,7 +81,7 @@ async function goto(page, hash) {
 
 /** Prepares the print in the panel, checks the report, and reads back the STL that downloads. */
 async function print(page, label, expectOpenings) {
-  await page.click('[data-testid=tab-print]')
+  await page.click('[data-testid=tab-outputs]').then(() => page.click('[data-testid=tab-print]'))
   const t0 = Date.now()
   await page.click('[data-testid=print-prepare]')
   await page.waitForSelector('[data-testid=print-report]', { timeout: 240000 })

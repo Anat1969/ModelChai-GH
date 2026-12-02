@@ -4,7 +4,6 @@
  * visualization and the print. One status line under the steps carries every outcome.
  */
 import { useMemo, useState } from 'react'
-import { navigate } from '../router'
 import { useStudio } from '../store'
 import { useShots } from '../shots'
 import { ClipControl } from './ClipControl'
@@ -55,7 +54,6 @@ function ClipTimeline() {
 export function PathBar({ onPrint, onVideo }: { onPrint: () => void; onVideo?: () => void }) {
   const level = useStudio((s) => s.level)
   const set = useStudio((s) => s.set)
-  const project = useStudio((s) => s.project)
   const recording = useStudio((s) => !!s.recording)
   const [slot, setSlot] = useState<HTMLElement | null>(null)
   const bare = level === 'bare'
@@ -90,13 +88,6 @@ export function PathBar({ onPrint, onVideo }: { onPrint: () => void; onVideo?: (
               </button>
             </div>
           </li>
-          {project && (
-            <li data-step="collection" className="path-end">
-              <button type="button" className="quiet" onClick={() => navigate('collection', { p: project.id })} data-testid="path-collection">
-                לקולקציה
-              </button>
-            </li>
-          )}
         </ol>
         <ClipTimeline />
         <div className="path-status" ref={setSlot} />

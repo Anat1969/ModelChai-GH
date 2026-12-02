@@ -65,7 +65,9 @@ async function act(page, fn) {
   }, prev, { timeout: 20000 })
   return pose(page)
 }
-const press = (page, id) => act(page, () => page.click(`[data-testid=${id}]`))
+// The navigation is folded under the model (DECISIONS.md 163): it opens first.
+const unfold = (page) => page.$eval('[data-testid=view-more]', (d) => (d.open = true)).catch(() => {})
+const press = (page, id) => act(page, async () => (await unfold(page), page.click(`[data-testid=${id}]`)))
 const key = (page, k) => act(page, () => page.keyboard.press(k))
 
 try {

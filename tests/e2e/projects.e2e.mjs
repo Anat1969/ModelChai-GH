@@ -446,7 +446,7 @@ try {
   check('reset returns the concept to the state it arrived in', resetEnabled && after === before && resetDisabled, `R ${before} → ${before + 2} → ${after}`)
 
   // ---------- interpretation: positive and negative, and the reading ----------
-  await fresh.click('[data-testid=tab-reading]')
+  await fresh.click('[data-testid=tab-outputs]').then(() => fresh.click('[data-testid=tab-reading]'))
   await fresh.waitForSelector('[data-testid=figure-ground]', { timeout: 30000 })
   const fg = await fresh.$$eval('[data-testid=figure-ground] > div', (els) => els.map((e) => [e.dataset.key, Number(e.dataset.share)]))
   check('positive and negative are measured on the model', fg.some(([k, v]) => k === 'plan' && v > 0 && v < 1) && fg.some(([k]) => k === 'volume'), JSON.stringify(fg))
@@ -460,7 +460,7 @@ try {
   // ---------- library: prompts, uploaded images, a post ----------
   await open(fresh, `#/studio?v=${v1.id}`)
   await modelReady(fresh)
-  await fresh.click('[data-testid=tab-library]')
+  await fresh.click('[data-testid=tab-save]')
   await fresh.waitForSelector('[data-testid=save-prompt]', { timeout: 30000 })
   await fresh.click('[data-testid=save-prompt]')
   await fresh.waitForSelector('[data-testid=library-prompt]', { timeout: 30000 })
@@ -583,6 +583,15 @@ try {
   check('the path\'s steps carry the project path\'s stage numbers', nums.join(',') === '05,06,07,07,07,08', nums.join(','))
   check('the clip\'s timeline reads 1 s bare, 2 s blend, 1 s realistic', layout.phases.join(',') === '1,2,1', layout.phases.join(' | '))
   check('the studio fits the screen without scrolling', !layout.scroll)
+  // A lighter studio (DECISIONS.md 163): up to 25 controls in front, under the model and in the side tab.
+  await fresh.click('[data-testid=tab-shape]')
+  await fresh.waitForTimeout(300)
+  const front = await fresh.evaluate(() => {
+    // checkVisibility sees what a closed group hides; a bounding box alone does not.
+    const vis = (e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true, opacityProperty: true })
+    return [...document.querySelectorAll('.work-center, .work-side')].flatMap((r) => [...r.querySelectorAll('button, input:not([type=hidden]), select, textarea, summary')]).filter(vis).length
+  })
+  check('the studio shows up to 25 controls at once', front <= 25, `${front} controls`)
 
   await fresh.click('[data-testid=open-print]')
   await fresh.click('[data-testid=print-prepare]')
