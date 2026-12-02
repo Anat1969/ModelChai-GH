@@ -40,9 +40,39 @@ export interface Draft {
   at: number
 }
 
-export const loadDraft = () => read<Draft>(DRAFT_KEY)
-export const saveDraft = (d: Draft) => write(DRAFT_KEY, d)
-export const clearDraft = () => write(DRAFT_KEY, null)
+/**
+ * One draft for each version, and one for a model not yet saved (DECISIONS.md 160): a draft of one project never
+ * opens over another. The older single slot is read once and moved in.
+ */
+const DRAFTS_KEY = 'mathcreator-drafts'
+/** A draft older than this does not open on its own; it is offered, and never deleted without asking. */
+export const DRAFT_STALE_MS = 30 * 24 * 3600 * 1000
+const slot = (versionId: string | null | undefined) => versionId ?? 'new'
+
+function drafts(): Record<string, Draft> {
+  const all = read<Record<string, Draft>>(DRAFTS_KEY) ?? {}
+  const legacy = read<Draft>(DRAFT_KEY)
+  if (legacy) {
+    const k = slot(legacy.versionId)
+    if (!all[k] || all[k]!.at < legacy.at) all[k] = legacy
+    if (write(DRAFTS_KEY, all)) write(DRAFT_KEY, null)
+  }
+  return all
+}
+
+/** The draft of a version; with no version given, the newest draft of all. */
+export function loadDraft(versionId?: string | null): Draft | null {
+  const all = drafts()
+  if (versionId !== undefined) return all[slot(versionId)] ?? null
+  return Object.values(all).sort((a, b) => b.at - a.at)[0] ?? null
+}
+export const saveDraft = (d: Draft) => write(DRAFTS_KEY, { ...drafts(), [slot(d.versionId)]: d })
+export function clearDraft(versionId: string | null) {
+  const all = drafts()
+  delete all[slot(versionId)]
+  return write(DRAFTS_KEY, all)
+}
+export const isStale = (d: Draft, now = Date.now()) => now - d.at > DRAFT_STALE_MS
 
 export const pendingSaves = () => read<SaveInput[]>(QUEUE_KEY) ?? []
 

@@ -3,7 +3,8 @@
  * metrics and the insight below the model.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { loadDraft, saveDraft } from '../../data/offline'
+import { isStale, loadDraft, saveDraft } from '../../data/offline'
+import { DraftNotice, type DraftOffer } from '../panels/DraftNotice'
 import { getVersion, type View } from '../../data/projects'
 import { cameraControl } from '../../scene/BareScene'
 import { sectionCut } from '../../engine/sectionCut'
@@ -123,6 +124,7 @@ export function Studio() {
   // A view from the collection: the version opens looked at exactly as it was frozen.
   const viewParam = useParam('view')
   const [opening, setOpening] = useState<string | null>(null)
+  const [draftOffer, setDraftOffer] = useState<DraftOffer | null>(null)
 
   // Opening order: a version named in the address, then what is already open, then a local draft, then the reference model.
   useEffect(() => {
@@ -138,6 +140,9 @@ export function Studio() {
         (v) => {
           setOpening(null)
           load(v.recipe, v.project.title_he, undefined, { project: { id: v.project.id, concept: v.project.concept, title_he: v.project.title_he }, versionId: v.id, view: frozen ?? v.view, dirty: false })
+          // Unsaved changes made to this version on this device are offered, not opened over it.
+          const d = loadDraft(v.id)
+          setDraftOffer(d ? { draft: d, loaded: false } : null)
         },
         (e: unknown) => {
           setOpening(null)
@@ -153,16 +158,13 @@ export function Studio() {
     }
     if (st.recipe) return
     const draft = loadDraft()
-    if (draft) {
+    if (draft && !isStale(draft)) {
       load(draft.recipe, draft.sourceName, undefined, { project: draft.project, versionId: draft.versionId, view: draft.view, dirty: true, baseline: draft.baseline })
-      st.set('notice', {
-        tone: 'info',
-        title: `שוחזרה טיוטה מקומית מ-${new Date(draft.at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}`,
-        lines: [{ text: 'השינויים האלה עוד לא נשמרו כגרסה. "שמירת גרסה" שומרת אותם בשרת.' }],
-        action: 'הבנתי',
-      })
+      setDraftOffer({ draft, loaded: true })
       return
     }
+    // A draft older than a month is offered; the reference model opens meanwhile.
+    if (draft) setDraftOffer({ draft, loaded: false })
     load(structuredClone(FIXTURES[0]!.recipe), FIXTURES[0]!.id)
   }, [load, versionParam, viewParam])
 
@@ -323,6 +325,17 @@ export function Studio() {
             ))}
           </div>
           <div className="side-scroll">
+            {draftOffer && (
+              <DraftNotice
+                key={`${draftOffer.draft.at}-${draftOffer.loaded}`}
+                offer={draftOffer}
+                onClose={() => setDraftOffer(null)}
+                onSave={() => {
+                  setDraftOffer(null)
+                  openTab('save')
+                }}
+              />
+            )}
             <NoticeBox
               onAction={() =>
                 useStudio.getState().notice?.action === 'חזרה לפרויקטים'

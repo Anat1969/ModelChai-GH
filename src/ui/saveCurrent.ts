@@ -82,7 +82,8 @@ export async function saveCurrent(note: string | null): Promise<SaveOutcome | { 
   })
   // The address now names the saved version, so a reload reopens it.
   history.replaceState(null, '', `#/studio?v=${input.versionId}`)
-  clearDraft()
+  // The draft was of the version it started from; it is now saved.
+  clearDraft(input.parentId)
   return out
 }
 
