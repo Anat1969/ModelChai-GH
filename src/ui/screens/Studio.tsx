@@ -20,6 +20,7 @@ import { FIXTURES, RecipeLoader } from '../panels/RecipeLoader'
 import type { Built, Sweep } from '../params'
 import { useStudio, type CameraPreset } from '../store'
 import { TopNav } from '../TopNav'
+import { ProjectBar } from '../ProjectBar'
 import { SavePanel } from '../panels/SavePanel'
 import { DevicePanel } from '../panels/DevicePanel'
 import { ReadingPanel } from '../panels/ReadingPanel'
@@ -246,6 +247,7 @@ export function Studio() {
           { label: 'סטודיו' },
         ]}
       />
+      <ProjectBar projectId={project?.id} />
 
       <section className="titleband" aria-label="המושג">
         <div className="titleband-main">

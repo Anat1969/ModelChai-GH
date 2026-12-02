@@ -13,6 +13,7 @@ import { useOnReturn } from '../freshness'
 import { EmailLogin } from '../panels/EmailLogin'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
+import { ProjectBar } from '../ProjectBar'
 import { stageOf } from '../../journey/stages'
 
 const when = (iso: string) => new Date(iso).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })
@@ -110,6 +111,7 @@ export function CollectionScreen() {
   return (
     <div className="wrap">
       <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: data?.project.title_he ?? 'פרויקט', to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'קולקציה' }]} />
+      <ProjectBar projectId={projectId} />
       <header className="screen">
         <span className="eyebrow">קולקציה · {recipe ? [recipe.concept.name_he, recipe.concept.name].join(' · ') : (data?.project.concept ?? '')}</span>
         <h1>{title}</h1>

@@ -11,6 +11,7 @@ import { EmailLogin } from '../panels/EmailLogin'
 import { LibraryView, type LibrarySource } from '../panels/LibraryView'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
+import { ProjectBar } from '../ProjectBar'
 
 export function LibraryScreen() {
   const projectId = useParam('p')
@@ -40,6 +41,7 @@ export function LibraryScreen() {
   return (
     <div className="wrap">
       <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: project?.title_he ?? 'פרויקט', to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'ספרייה' }]} />
+      <ProjectBar projectId={projectId} />
       <header className="screen">
         <span className="eyebrow">ספרייה · {source ? [source.recipe.concept.name_he, source.recipe.concept.name].join(' · ') : project?.concept}</span>
         <h1>{title}</h1>

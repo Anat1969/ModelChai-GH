@@ -19,6 +19,7 @@ import { metricRows } from '../panels/MetricsPanel'
 import { publicationOf, publicationUrl, publishArticle, unpublish } from '../../data/publications'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
+import { ProjectBar } from '../ProjectBar'
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -438,6 +439,7 @@ export function ArticleScreen() {
   return (
     <div className="wrap">
       <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: name, to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'מאמר לתערוכה' }]} />
+      <ProjectBar projectId={projectId} />
       <header className="screen">
         <span className="eyebrow">שלב 09 · מאמר לתערוכה</span>
         <h1>{article?.title ?? 'מאמר'}</h1>

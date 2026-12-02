@@ -20,6 +20,7 @@ import { useOnReturn } from '../freshness'
 import { EmailLogin } from '../panels/EmailLogin'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
+import { ProjectBar } from '../ProjectBar'
 import { PosterPage } from '../poster/PosterPage'
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -191,6 +192,7 @@ export function PosterScreen() {
   return (
     <div className="wrap">
       <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: name, to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'פלייר לתערוכה' }]} />
+      <ProjectBar projectId={projectId} />
       <header className="screen">
         <span className="eyebrow">שלב 9 · תיעוד לתערוכה</span>
         <h1>פלייר לתערוכה</h1>

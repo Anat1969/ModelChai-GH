@@ -21,6 +21,7 @@ import { metricRows } from '../panels/MetricsPanel'
 import type { Built } from '../params'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
+import { ProjectBar } from '../ProjectBar'
 
 const CAMERA_LABEL: Record<string, string> = { eye_level_oblique: 'גובה עיניים', aerial: 'מבט על', inside: 'בפנים', courtyard: 'מהחצר' }
 const STAGE_LABEL: Record<DossierStage, string> = { concept: 'מושג', recipe: 'מתכון', bare: 'ערום', realistic: 'ריאליסטי', render: 'הדמיה', print: 'הדפסה' }
@@ -446,7 +447,8 @@ export function DossierScreen() {
   const projectCrumb = src?.collection.project.title_he ?? 'פרויקט'
   return (
     <div className="wrap">
-      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: projectCrumb, to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'קולקציה', to: 'collection', params: projectId ? { p: projectId } : undefined }, { label: 'מסמך' }]} />
+      <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: projectCrumb, to: 'project', params: projectId ? { p: projectId } : undefined }, { label: 'מסמך הפרויקט' }]} />
+      <ProjectBar projectId={projectId} />
       <header className="screen">
         <span className="eyebrow">מסמך פרויקט · {dossier?.concept ?? ''}</span>
         <h1>{title}</h1>

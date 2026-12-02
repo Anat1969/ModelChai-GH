@@ -597,6 +597,67 @@ select {
   }
 }
 
+/* ---------- project bar: the four parts of a project, under the top bar (DECISIONS.md 162) ---------- */
+.projectbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  padding-inline: var(--space-4);
+  border-block-end: 1px solid var(--line);
+  background: var(--bg);
+}
+.wrap > .projectbar {
+  margin-inline: calc(-1 * var(--space-4));
+  margin-block-end: var(--space-3);
+}
+.projectbar ol,
+.projectbar ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.projectbar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding-inline: 2px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  border-block-end: 3px solid transparent;
+}
+.pb-parts a {
+  font-weight: 600;
+  font-size: 15px;
+}
+.pb-parts a .num {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pb-parts a[aria-current='page'] {
+  border-block-end-color: var(--accent);
+}
+.pb-screens {
+  padding-inline-start: var(--space-3) !important;
+  border-inline-start: 1px solid var(--line);
+}
+.pb-screens a {
+  font-size: 14px;
+}
+.pb-screens a[aria-current='page'] {
+  font-weight: 700;
+  border-block-end-color: var(--muted);
+}
+.projectbar a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* ---------- form ---------- */
 .field {
   display: flex;

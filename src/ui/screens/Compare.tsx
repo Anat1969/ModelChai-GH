@@ -18,6 +18,7 @@ import type { Built } from '../params'
 import { navigate, useParam } from '../router'
 import type { Level } from '../store'
 import { TopNav } from '../TopNav'
+import { ProjectBar } from '../ProjectBar'
 
 type Side = { version: VersionRow & { recipe: Record<string, unknown> }; recipe: Built; result: BuildSuccess }
 
@@ -168,6 +169,7 @@ export function Compare() {
   return (
     <div className="wrap">
       <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: title || 'פרויקט', ...(sides?.[0].version.project_id ? { to: 'project' as const, params: { p: sides[0].version.project_id } } : {}) }, { label: 'השוואה' }]} />
+      <ProjectBar projectId={sides?.[0].version.project_id} />
       <header className="screen">
         <span className="eyebrow">השוואה</span>
         <h1>שתי גרסאות, אותה מצלמה</h1>

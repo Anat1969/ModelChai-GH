@@ -438,7 +438,7 @@ check('after a reload the fields come back', (await page.inputValue('[data-testi
 await page.screenshot({ path: shots + 'journey-step.png', fullPage: true })
 
 // 10. The article
-await page.click('[data-testid=open-article]')
+await page.click('[data-testid=pb-publish]')
 await page.waitForSelector('[data-testid=article-page]', { timeout: 30000 })
 await page.waitForFunction(() => !/טוען תמונות/.test(document.querySelector('[data-testid=article-status]')?.textContent ?? ''), null, { timeout: 30000 })
 const typed = ['קצה אחד שמקיף שלוש פעמים', 'קצה אחד יכול להקיף', 'מבנה שמחבר את העיר לים.', 'הגלים שחוזרים אל עצמם.', 'שער שהוא קו אחד', 'הקצה האחד נראה כקו של אור.', 'אבן ירושלמית', 'החודים דרשו עיבוי', 'המודל עומד על החוד']
@@ -575,6 +575,20 @@ check(
   (await until(() => db.mathcreator_publications.length === 0)) && ![...files.keys()].some((k) => k.startsWith('mathcreator-public/')),
   `${db.mathcreator_publications.length} rows, ${[...files.keys()].filter((k) => k.startsWith('mathcreator-public/')).length} pictures`,
 )
+
+// 10d. The project bar (DECISIONS.md 162): the same four parts on every screen of the project, the current one marked
+const bars = []
+for (const [route, part] of [['project', 'concept'], ['collection', 'outputs'], ['poster', 'outputs'], ['dossier', 'outputs'], ['article', 'publish'], ['library', 'model']]) {
+  await open(page, `#/${route}?p=${P}`)
+  const bar = await page.waitForSelector('[data-testid=projectbar]', { timeout: 30000 }).then((e) => e.evaluate((n) => ({ active: n.dataset.active, parts: n.querySelectorAll('.pb-parts a').length })), () => null)
+  bars.push(`${route}:${bar?.active}/${bar?.parts}`)
+}
+check('every screen of the project has the project bar, with its part marked', bars.join(' ') === 'project:concept/4 collection:outputs/4 poster:outputs/4 dossier:outputs/4 article:publish/4 library:model/4', bars.join(' '))
+await page.click('[data-testid=pb-model]')
+check('the model part opens the studio on the latest version', await page.waitForFunction(() => location.hash.startsWith('#/studio?v='), null, { timeout: 30000 }).then(() => true, () => false))
+await page.waitForSelector('[data-testid=projectbar][data-active=model]', { timeout: 30000 })
+await page.click('[data-testid=pb-outputs]')
+check('and from the studio, the outputs part opens the collection', await page.waitForFunction((p) => location.hash === `#/collection?p=${p}`, P, { timeout: 30000 }).then(() => true, () => false))
 
 // 11. An older project, completed after the fact
 const O = '33333333-3333-4333-8333-333333333333'
