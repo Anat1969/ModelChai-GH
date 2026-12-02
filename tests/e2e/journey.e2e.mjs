@@ -26,7 +26,7 @@ function check(name, ok, detail) {
 
 // ---------- in-memory Supabase ----------
 const USER = '00000000-0000-4000-8000-0000000000aa'
-const db = { mathcreator_projects: [], mathcreator_recipe_versions: [], mathcreator_snapshots: [], mathcreator_library: [] }
+const db = { mathcreator_projects: [], mathcreator_recipe_versions: [], mathcreator_snapshots: [], mathcreator_library: [], mathcreator_publications: [] }
 const postCalls = []
 const files = new Map()
 const log = []
@@ -75,7 +75,9 @@ async function rest(route) {
   const rows = db[table]
   log.push(`${req.method()} ${table}`)
   if (!rows) return route.fulfill({ status: 404, body: '{}' })
-  if (req.headers()['authorization'] !== 'Bearer mock-token') return route.fulfill({ status: 401, body: '{"message":"no session"}' })
+  // Published articles are read by anyone, with no account (DECISIONS.md 159).
+  const reader = table === 'mathcreator_publications' && req.method() === 'GET'
+  if (!reader && req.headers()['authorization'] !== 'Bearer mock-token') return route.fulfill({ status: 401, body: '{"message":"no session"}' })
   const json = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
   if (req.method() === 'GET') {
     const out = filterRows(rows, url.searchParams)
@@ -120,6 +122,12 @@ async function storage(route) {
   const req = route.request()
   const url = new URL(req.url())
   const path = decodeURIComponent(url.pathname.split('/storage/v1/')[1])
+  // A public bucket's file, read with no account (DECISIONS.md 159).
+  const pub = path.match(/^object\/public\/([a-z-]+)\/(.*)$/)
+  if (pub && req.method() === 'GET') {
+    const file = files.get(`${pub[1]}/${pub[2]}`)
+    return file ? route.fulfill({ contentType: 'image/jpeg', body: file }) : route.fulfill({ status: 404, body: '' })
+  }
   const m = path.match(/^object\/(sign\/)?([a-z-]+)(?:\/(.*))?$/)
   if (!m) return route.fulfill({ status: 404, body: '{}' })
   const [, sign, bucket, key = ''] = m
@@ -144,7 +152,7 @@ async function storage(route) {
   if (req.method() === 'POST') {
     log.push(`UPLOAD ${key}`)
     if (!key.startsWith(USER + '/')) return route.fulfill({ status: 403, body: '{"message":"not your folder"}' })
-    if (files.has(full(key))) return route.fulfill({ status: 409, contentType: 'application/json', body: '{"statusCode":"409","error":"Duplicate","message":"The resource already exists"}' })
+    if (files.has(full(key)) && req.headers()['x-upsert'] !== 'true') return route.fulfill({ status: 409, contentType: 'application/json', body: '{"statusCode":"409","error":"Duplicate","message":"The resource already exists"}' })
     const buf = req.postDataBuffer()
     // Where the file starts inside the multipart body: PNG, JPEG, a zip (3MF), or an MP4's first box.
     const sig = [Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.from([0xff, 0xd8, 0xff]), Buffer.from('PK\x03\x04', 'latin1'), Buffer.from('%PDF', 'latin1')].map((b) => buf.indexOf(b)).filter((i) => i >= 0)
@@ -262,7 +270,7 @@ await page.waitForSelector('[data-testid=door-learn]', { timeout: 30000 })
 const steps = await page.$$eval('.home-steps li strong', (els) => els.map((e) => e.textContent))
 check('the landing page starts from knowledge: two doors, and nine steps from learning to the exhibition', steps.length === 9 && steps[0] === 'למידה וגילוי' && steps[8] === 'תיעוד לתערוכה' && !!(await page.$('[data-testid=door-need]')), steps.join(' > '))
 const nav = await page.$$eval('.topnav a', (els) => els.map((e) => e.textContent))
-check('the top bar has two doors only: concepts and projects', nav.join('|') === 'מושגים|פרויקטים', nav.join(' · '))
+check('the top bar has three doors: concepts, projects and the exhibition', nav.join('|') === 'מושגים|פרויקטים|התערוכה', nav.join(' · '))
 check('the Claude key is in the top bar, idle', (await keyState()) === 'idle')
 await page.screenshot({ path: shots + 'journey-home.png', fullPage: true })
 
@@ -476,6 +484,46 @@ const [docDl] = await Promise.all([page.waitForEvent('download', { timeout: 6000
 const xml = strFromU8(unzipSync(new Uint8Array(readFileSync(await docDl.path())))['word/document.xml'])
 check('the article exports as Word, right to left, with the edit and without the gap marks', xml.includes('<w:bidi/>') && xml.includes('נוסח ערוך של המושג') && !xml.includes('חסר:'), `${Date.now() - t} ms`)
 
+// 10a. Publishing to the exhibition (DECISIONS.md 159): a frozen copy at a fixed link, open with no account
+await page.click('[data-testid=article-publish]')
+const published = await until(() => db.mathcreator_publications.length === 1, 60000)
+const pubRow = db.mathcreator_publications[0]
+const pubFiles = [...files.keys()].filter((k) => k.startsWith('mathcreator-public/'))
+check(
+  'publishing writes one frozen copy, without gap marks, with its pictures in the public bucket',
+  published && pubRow.project_id === P && !JSON.stringify(pubRow.article).includes('חסר') && JSON.stringify(pubRow.article).includes('נוסח ערוך של המושג') && pubFiles.length >= 2,
+  `${pubRow?.id}, ${pubFiles.length} pictures`,
+)
+const pubHref = await page.waitForSelector('[data-testid=article-public-link]', { timeout: 15000 }).then((e) => e.getAttribute('href'))
+await page.click('[data-testid=article-publish]')
+await page.waitForFunction(() => document.querySelector('[data-testid=article-publish]')?.textContent === 'עדכון בתערוכה' && !document.querySelector('[data-testid=article-publish]').disabled, null, { timeout: 60000 })
+check('publishing again updates the same link', db.mathcreator_publications.length === 1 && db.mathcreator_publications[0].id === pubRow.id && pubHref.endsWith(`#/read?id=${pubRow.id}`), pubHref)
+// A reader with no account: a fresh browser, no session, only the public table and bucket.
+const readerCtx = await browser.newContext({ viewport: { width: 1100, height: 900 } })
+const readerPage = await readerCtx.newPage()
+const readerCalls = []
+await readerPage.route('**/*supabase.co/**', (r) => {
+  const u = r.request().url()
+  readerCalls.push(new URL(u).pathname)
+  if (u.includes('/rest/v1/mathcreator_publications')) return rest(r)
+  if (u.includes('/storage/v1/object/public/')) return storage(r)
+  return r.abort()
+})
+await open(readerPage, `#/read?id=${pubRow.id}`)
+await readerPage.waitForSelector('[data-testid=published]', { timeout: 30000 })
+await readerPage.waitForFunction(() => [...document.querySelectorAll('img')].some((i) => i.naturalWidth > 0), null, { timeout: 30000 }).catch(() => null)
+const read = await readerPage.evaluate(() => ({ text: document.body.textContent, imgs: [...document.querySelectorAll('img')].filter((i) => i.naturalWidth > 0).length }))
+check(
+  'the public link opens with no account: the text and the pictures, and nothing signs in',
+  read.text.includes('נוסח ערוך של המושג') && read.imgs >= 1 && !readerCalls.some((u) => /\/auth\/|\/functions\//.test(u)),
+  `${read.imgs} pictures; ${[...new Set(readerCalls)].join(', ')}`,
+)
+await readerPage.screenshot({ path: shots + 'journey-read.png', fullPage: true })
+await open(readerPage, '#/exhibition')
+await readerPage.waitForSelector('[data-testid=ex-pub]', { timeout: 30000 }).catch(() => null)
+check('the exhibition lists the published article', (await readerPage.$$('[data-testid=ex-pub]')).length === 1)
+await readerCtx.close()
+
 // 10b. The exhibition flyer (DECISIONS.md 127): one page over the image, A4 or A3, PDF and PNG
 await page.click('[data-testid=article-poster]')
 await page.waitForSelector('[data-testid=poster-page]', { timeout: 30000 })
@@ -515,6 +563,18 @@ const [flyerPng] = await Promise.all([page.waitForEvent('download', { timeout: 1
 const pngHead = readFileSync(await flyerPng.path()).subarray(16, 24)
 const [pw, ph] = [pngHead.readUInt32BE(0), pngHead.readUInt32BE(4)]
 check('and as a PNG to share, in the page\'s proportions', Math.abs(ph / pw - 1123 / 794) < 0.01, `${pw}×${ph}`)
+const qrLabel = await page.textContent('.pf-qr > span:last-child')
+check('with an article published, the flyer\'s code leads to the article', qrLabel === 'המאמר', qrLabel)
+
+// 10c. Taking it out of the exhibition deletes the copy and its pictures
+await open(page, `#/article?p=${P}`)
+await page.waitForSelector('[data-testid=article-unpublish]', { timeout: 30000 })
+await page.click('[data-testid=article-unpublish]')
+check(
+  'taking the article out deletes the row and its pictures',
+  (await until(() => db.mathcreator_publications.length === 0)) && ![...files.keys()].some((k) => k.startsWith('mathcreator-public/')),
+  `${db.mathcreator_publications.length} rows, ${[...files.keys()].filter((k) => k.startsWith('mathcreator-public/')).length} pictures`,
+)
 
 // 11. An older project, completed after the fact
 const O = '33333333-3333-4333-8333-333333333333'

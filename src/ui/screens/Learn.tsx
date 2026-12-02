@@ -144,6 +144,9 @@ function ModelPage({ m, projectId }: { m: Model; projectId: string | null }) {
             פתיחת דוגמה בסטודיו
           </button>
         )}
+        <button type="button" onClick={() => navigate('essay', { id: m.id })} data-testid="open-essay">
+          המאמר בתערוכה
+        </button>
         <button type="button" onClick={deeper} disabled={!!busy} data-testid="explore-claude">
           {busy === 'explore' ? 'Claude חוקר' : 'להעמיק עם Claude'}
         </button>

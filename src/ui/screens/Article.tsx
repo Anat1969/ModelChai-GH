@@ -16,6 +16,7 @@ import { download } from '../download'
 import { engine } from '../engine'
 import { EmailLogin } from '../panels/EmailLogin'
 import { metricRows } from '../panels/MetricsPanel'
+import { publicationOf, publicationUrl, publishArticle, unpublish } from '../../data/publications'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
 
@@ -372,6 +373,27 @@ export function ArticleScreen() {
       setBusy(null)
     }
   }
+  // Publishing to the exhibition (DECISIONS.md 159): the click is the owner's approval.
+  const [published, setPublished] = useState<string | null>(null)
+  useEffect(() => {
+    if (!projectId) return
+    publicationOf(projectId).then(
+      (p) => setPublished(p?.id ?? null),
+      () => undefined,
+    )
+  }, [projectId])
+  const publish = () =>
+    run('publish', async () => {
+      const out = await publishArticle(projectId!, article!, loaded)
+      setPublished(out.id)
+      return `המאמר בתערוכה: ${out.url}`
+    })
+  const withdraw = () =>
+    run('publish', async () => {
+      await unpublish(projectId!)
+      setPublished(null)
+      return 'המאמר הוסר מהתערוכה, עם התמונות שלו.'
+    })
   const exportPdf = () =>
     run('pdf', async () => {
       const el = sheets.current!
@@ -485,6 +507,32 @@ export function ArticleScreen() {
                   פלייר הפרויקט
                 </button>
               )}
+            </section>
+            <section data-testid="publish-section">
+              <h2>התערוכה</h2>
+              <p className="hint">
+                {published
+                  ? 'המאמר פורסם בתערוכה, בכתובת קבועה שנפתחת בלי חשבון. פרסום מחדש מעדכן את אותה כתובת.'
+                  : 'פרסום שם את המאמר בתערוכה, בכתובת קבועה שכל אחד יכול לפתוח. הלחיצה היא האישור שלך. סימוני החוסר לא מתפרסמים.'}
+              </p>
+              <div className="toolbar compact">
+                <button type="button" className={published ? undefined : 'primary'} onClick={publish} disabled={!ready || !!busy} data-testid="article-publish">
+                  {busy === 'publish' ? 'מפרסם' : published ? 'עדכון בתערוכה' : 'פרסום לתערוכה'}
+                </button>
+                {published && (
+                  <>
+                    <a className="toollink" href={publicationUrl(published)} target="_blank" rel="noreferrer" data-testid="article-public-link">
+                      פתיחת המאמר הציבורי
+                    </a>
+                    <button type="button" onClick={() => navigator.clipboard?.writeText(publicationUrl(published)).then(() => setStatus('הקישור הועתק.'))}>
+                      העתקת הקישור
+                    </button>
+                    <button type="button" className="quiet" onClick={withdraw} disabled={!!busy} data-testid="article-unpublish">
+                      הסרה מהתערוכה
+                    </button>
+                  </>
+                )}
+              </div>
             </section>
             <section>
               <h2>חסר ({article.gaps.length})</h2>

@@ -14,6 +14,7 @@ import { loadImage, type LoadedImage } from '../../dossier/images'
 import { accentOf, buildPoster, posterFileName, type PosterEdits, type PosterFormat } from '../../journey/poster'
 import { projectName } from '../../journey/stages'
 import { FIGURES } from '../../learn/figures'
+import { publicationOf, publicationUrl } from '../../data/publications'
 import { download } from '../download'
 import { useOnReturn } from '../freshness'
 import { EmailLogin } from '../panels/EmailLogin'
@@ -89,12 +90,21 @@ export function PosterScreen() {
     }
   }, [imageId, imageSrc, poster?.tone]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A link to the video becomes a code on the page (step 8).
+  // The code on the page leads to the published article when there is one (DECISIONS.md 159), else to the video.
   const video = poster?.video
+  const [articleUrl, setArticleUrl] = useState<string | null>(null)
   useEffect(() => {
-    if (!video) return setQr(null)
-    void import('qrcode').then((QR) => QR.toString(video, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }).then(setQr))
-  }, [video])
+    if (!projectId) return
+    publicationOf(projectId).then(
+      (p) => setArticleUrl(p ? publicationUrl(p.id) : null),
+      () => undefined,
+    )
+  }, [projectId])
+  const target = articleUrl ?? video
+  useEffect(() => {
+    if (!target) return setQr(null)
+    void import('qrcode').then((QR) => QR.toString(target, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }).then(setQr))
+  }, [target])
 
   // The page is A4 at 96 dpi; on a narrow screen it is shown smaller, never cut.
   useLayoutEffect(() => {
@@ -284,7 +294,7 @@ export function PosterScreen() {
           </aside>
           <div className="pf-holder" ref={holder}>
             <div className="pf-zoom" ref={page}>
-              <PosterPage poster={poster} image={loaded} accent={accent} figure={figure} qr={qr} />
+              <PosterPage poster={poster} image={loaded} accent={accent} figure={figure} qr={qr} qrLabel={articleUrl ? 'המאמר' : 'הסרטון'} />
             </div>
           </div>
         </div>

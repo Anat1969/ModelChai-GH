@@ -12,6 +12,9 @@ import { LearnScreen } from './ui/screens/Learn'
 import { Workspace } from './ui/screens/Workspace'
 import { ArticleScreen } from './ui/screens/Article'
 import { PosterScreen } from './ui/screens/Poster'
+import { Exhibition } from './ui/screens/Exhibition'
+import { EssayScreen } from './ui/screens/Essay'
+import { ReadScreen } from './ui/screens/Read'
 import { Projects } from './ui/screens/Projects'
 import { Studio } from './ui/screens/Studio'
 import { useStudio } from './ui/store'
@@ -39,6 +42,9 @@ export function App() {
   if (route === 'project') return <Workspace />
   if (route === 'article') return <ArticleScreen />
   if (route === 'poster') return <PosterScreen />
+  if (route === 'exhibition') return <Exhibition />
+  if (route === 'essay') return <EssayScreen />
+  if (route === 'read') return <ReadScreen />
   if (route === 'projects') return <Projects />
   if (route === 'studio') return <Studio />
   if (route === 'new') return <NewConcept />

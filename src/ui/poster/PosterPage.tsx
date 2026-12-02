@@ -13,7 +13,7 @@ const longest = (...xs: string[]) => Math.max(1, ...xs.map((x) => x.length))
 /** The title as large as its longest line allows in the page's width. */
 const titleSize = (a: string, b: string) => Math.round(Math.min(78, (W - 2 * PAD) / (0.56 * longest(a, b))))
 
-export function PosterPage({ poster: p, image, accent, figure, qr }: { poster: Poster; image: LoadedImage | null; accent: string | null; figure?: Figure; qr: string | null }) {
+export function PosterPage({ poster: p, image, accent, figure, qr, qrLabel = 'הסרטון' }: { poster: Poster; image: LoadedImage | null; accent: string | null; figure?: Figure; qr: string | null; qrLabel?: string }) {
   const dark = p.tone === 'dark'
   const ground = dark ? '#101214' : '#f3f0ea'
   const ink = dark ? '#f5f3ee' : '#15171a'
@@ -111,7 +111,7 @@ export function PosterPage({ poster: p, image, accent, figure, qr }: { poster: P
         {qr && (
           <span className="pf-qr">
             <span className="pf-qr-code" dangerouslySetInnerHTML={{ __html: qr }} />
-            <span>הסרטון</span>
+            <span>{qrLabel}</span>
           </span>
         )}
       </footer>
