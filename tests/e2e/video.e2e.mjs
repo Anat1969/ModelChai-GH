@@ -61,7 +61,7 @@ try {
   await page.waitForTimeout(1500)
 
   // ---------- the views ----------
-  await page.click('[data-testid=tab-video]')
+  await page.click('[data-testid=tab-outputs]').then(() => page.click('[data-testid=tab-video]'))
   await page.waitForSelector('[data-testid=shot-empty]')
   const empty = await page.$eval('[data-testid=video-total]', (el) => [Number(el.dataset.seconds), Number(el.dataset.frames)])
   check('with no views, the clip is the quarter turn: 4 s, 120 frames', empty[0] === 4 && empty[1] === 120, empty.join(' s, ') + ' frames')
@@ -143,7 +143,7 @@ try {
   // The list survives a reload.
   await page.reload()
   await page.waitForFunction(() => Number(document.querySelector('[data-testid=stage]')?.dataset.modelVersion) > 0, null, { timeout: 90000 })
-  await page.click('[data-testid=tab-video]')
+  await page.click('[data-testid=tab-outputs]').then(() => page.click('[data-testid=tab-video]'))
   const reloaded = await order(page)
   check('the views and their order come back after a reload', reloaded.join() === afterEarlier.join(), reloaded.join(' → '))
   const fits = await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)

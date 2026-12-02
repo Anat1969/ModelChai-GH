@@ -75,7 +75,7 @@ try {
   await page.waitForFunction(() => Number(document.querySelector('[data-testid=stage]')?.dataset.modelVersion) > 0, null, { timeout: 90000 })
   const buildsBefore = Number(await page.$eval('[data-testid=stage]', (e) => e.dataset.buildCount))
 
-  await page.click('[data-testid=tab-print]')
+  await page.click('[data-testid=tab-outputs]').then(() => page.click('[data-testid=tab-print]'))
   const t0 = Date.now()
   await page.click('[data-testid=print-prepare]')
   await page.waitForSelector('[data-testid=print-report]', { timeout: 180000 })

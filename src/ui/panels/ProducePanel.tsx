@@ -1,16 +1,15 @@
 /**
  * The automatic production's card (DECISIONS.md 157): one line per step, with its state and what came out.
  * It runs by itself after a concept is built in a project; "הפקה אוטומטית" runs it again and fills only what is
- * missing. The card can be closed; the work goes on.
+ * missing. The card can be closed; the work goes on. Its results are reached from the project bar.
  */
 import { useState } from 'react'
 import { produce, useProduce, type StepStatus } from '../../auto/produce'
-import { navigate } from '../router'
 
 const STATUS: Record<StepStatus, string> = { waiting: 'ממתין', running: 'עובד', done: 'מוכן', skipped: 'קיים', failed: 'לא הושלם' }
 
 export function ProducePanel() {
-  const { running, steps, now, finished, projectId } = useProduce()
+  const { running, steps, now, finished } = useProduce()
   const [open, setOpen] = useState(true)
   const started = running || !!finished
 
@@ -32,16 +31,6 @@ export function ProducePanel() {
           {started && (
             <button type="button" className="quiet" onClick={() => setOpen(!open)} aria-expanded={open}>
               {open ? 'הסתרת הפירוט' : 'פירוט'}
-            </button>
-          )}
-          {finished && projectId && (
-            <button type="button" onClick={() => navigate('collection', { p: projectId })} data-testid="produce-collection">
-              לתוצרים
-            </button>
-          )}
-          {finished && projectId && (
-            <button type="button" onClick={() => navigate('article', { p: projectId })}>
-              למאמר
             </button>
           )}
         </div>

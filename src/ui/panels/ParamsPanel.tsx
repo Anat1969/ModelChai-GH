@@ -1,11 +1,16 @@
 import { Choice } from '../controls/Choice'
 import { Slider } from '../controls/Slider'
 import { GROUPS, SURFACE_GROUPS, TILING_GROUPS, twistFormat, type Built, type ParamGroup, type Sweep } from '../params'
+import { draftChanges } from '../draftChanges'
 import { useStudio } from '../store'
 
 export function ParamsPanel({ recipe }: { recipe: Built }) {
   const setParam = useStudio((s) => s.setParam)
   const setParams = useStudio((s) => s.setParams)
+  const raw = useStudio((s) => s.recipe)
+  const baseline = useStudio((s) => s.baseline)
+  // What differs from the state the concept arrived in, by name, to count it on a closed group (DECISIONS.md 163).
+  const changed = new Set(raw && baseline ? draftChanges(baseline, raw).map((c) => c.label) : [])
 
   const onMode = (mode: string) => {
     if (recipe.generator.type === 'sweep' && mode === 'shell' && !recipe.bare.shell) {
@@ -24,10 +29,10 @@ export function ParamsPanel({ recipe }: { recipe: Built }) {
 
   return (
     <>
-      {groups.map((g) => {
+      {groups.map((g, gi) => {
         const visible = g.params.filter((p) => !p.show || p.show(recipe))
         if (!visible.length) return null
-        return (
+        const body = (
           <fieldset key={g.title}>
             <legend>
               <h3>{g.title}</h3>
@@ -59,6 +64,18 @@ export function ParamsPanel({ recipe }: { recipe: Built }) {
               ),
             )}
           </fieldset>
+        )
+        // The first group is the shape itself and stays open; the others open on a click (DECISIONS.md 163).
+        if (gi === 0) return body
+        const n = visible.filter((p) => changed.has(p.label)).length
+        return (
+          <details key={g.title} className="pgroup" data-testid={`pgroup-${gi}`}>
+            <summary>
+              {g.title}
+              {n > 0 && <span className="num"> ({n} שונו)</span>}
+            </summary>
+            {body}
+          </details>
         )
       })}
     </>

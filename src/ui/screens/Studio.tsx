@@ -34,6 +34,7 @@ import { VideoPanel } from '../panels/VideoPanel'
 import { useShots } from '../shots'
 import { stopPreview } from '../clipRun'
 import { navigate, useParam } from '../router'
+import { stageOf } from '../../journey/stages'
 
 const CAMERAS: { id: CameraPreset; label: string }[] = [
   { id: 'eye_level_oblique', label: 'גובה עיניים' },
@@ -43,14 +44,18 @@ const CAMERAS: { id: CameraPreset; label: string }[] = [
 ]
 
 type SideTab = 'shape' | 'scene' | 'video' | 'reading' | 'save' | 'print' | 'library'
-const SIDE_TABS: { id: SideTab; label: string }[] = [
-  { id: 'shape', label: 'צורה' },
-  { id: 'scene', label: 'סביבה' },
+const ALL_TABS: SideTab[] = ['shape', 'scene', 'video', 'reading', 'save', 'print', 'library']
+/** Four tabs (DECISIONS.md 163); the outputs (clip, print, reading) share one, and the library sits under saving. */
+const OUTPUTS: { id: SideTab; label: string }[] = [
   { id: 'video', label: 'סרטון' },
-  { id: 'reading', label: 'פרשנות' },
-  { id: 'save', label: 'שמירה' },
   { id: 'print', label: 'הדפסה' },
-  { id: 'library', label: 'ספרייה' },
+  { id: 'reading', label: 'פרשנות' },
+]
+const SIDE_TABS: { id: 'shape' | 'scene' | 'outputs' | 'save'; label: string; holds: SideTab[] }[] = [
+  { id: 'shape', label: 'צורה', holds: ['shape'] },
+  { id: 'scene', label: 'סביבה', holds: ['scene'] },
+  { id: 'outputs', label: 'תוצרים', holds: ['video', 'print', 'reading'] },
+  { id: 'save', label: 'שמירה', holds: ['save', 'library'] },
 ]
 
 /** A view passed in the address, checked before it moves the camera. */
@@ -214,7 +219,10 @@ export function Studio() {
   }, [level])
 
   // Each side tab shows one task. "סביבה" dresses the model, so it also shows the realistic level.
+  // The outputs tab reopens on the output last looked at.
+  const lastOutput = useRef<SideTab>('video')
   const openTab = (t: SideTab) => {
+    if (OUTPUTS.some((o) => o.id === t)) lastOutput.current = t
     setTab(t)
     if (t === 'scene') set('level', 'realistic')
   }
@@ -229,7 +237,7 @@ export function Studio() {
   }, [produceParam, ready])
   const tabParam = useParam('tab')
   useEffect(() => {
-    if (tabParam && SIDE_TABS.some((x) => x.id === tabParam)) openTab(tabParam as SideTab)
+    if (tabParam && ALL_TABS.includes(tabParam as SideTab)) openTab(tabParam as SideTab)
   }, [tabParam]) // eslint-disable-line react-hooks/exhaustive-deps
   const title = recipe?.narrative.name_he ?? 'יוצר: מתמטיקה'
 
@@ -286,33 +294,40 @@ export function Studio() {
                 ))}
               </div>
               <div className="viewbar-checks">
-                {bare && (
-                  <button
-                    type="button"
-                    disabled={!edges}
-                    title={edges ? undefined : 'לחתך הזה אין קצוות חדים'}
-                    onClick={() => {
-                      set('showEdges', true)
-                      set('traceStatus', null)
-                      set('tracing', !tracing)
-                    }}
-                  >
-                    {tracing ? 'עצירת המעקב' : 'מעקב אחרי הקצה'}
-                  </button>
-                )}
-                {bare && (
-                  <label className="check">
-                    <input type="checkbox" checked={showEdges} onChange={(e) => set('showEdges', e.currentTarget.checked)} />
-                    הקצה
-                  </label>
-                )}
                 <label className="check">
                   <input type="checkbox" checked={showPeople} onChange={(e) => set('showPeople', e.currentTarget.checked)} />
                   אנשים
                 </label>
               </div>
             </div>
-            <NavControls />
+            {/* The view's finer tools, folded so the path stays in front (DECISIONS.md 163). */}
+            <details className="viewmore" data-testid="view-more">
+              <summary>{bare ? 'עוד כלי תצוגה: הקצה, חתך וניווט' : 'עוד כלי תצוגה: ניווט'}</summary>
+              <div className="viewmore-body">
+                {bare && (
+                  <div className="viewmore-row">
+                    <button
+                      type="button"
+                      disabled={!edges}
+                      title={edges ? undefined : 'לחתך הזה אין קצוות חדים'}
+                      onClick={() => {
+                        set('showEdges', true)
+                        set('traceStatus', null)
+                        set('tracing', !tracing)
+                      }}
+                    >
+                      {tracing ? 'עצירת המעקב' : 'מעקב אחרי הקצה'}
+                    </button>
+                    <label className="check">
+                      <input type="checkbox" checked={showEdges} onChange={(e) => set('showEdges', e.currentTarget.checked)} />
+                      הקצה
+                    </label>
+                  </div>
+                )}
+                {shown && bare && shown.generator.type === 'sweep' && <SectionControl recipe={shown as Sweep} />}
+                <NavControls />
+              </div>
+            </details>
             <PathBar onPrint={() => openTab('print')} onVideo={() => openTab('video')} />
             {project && <ProducePanel />}
           </div>
@@ -321,11 +336,27 @@ export function Studio() {
         <aside className="work-side" aria-label="כלים">
           <div className="sidetabs" role="tablist" aria-label="כלים">
             {SIDE_TABS.map((t) => (
-              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => openTab(t.id)} data-testid={`tab-${t.id}`}>
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={t.holds.includes(tab)}
+                onClick={() => openTab(t.id === 'outputs' ? lastOutput.current : t.id === 'save' ? 'save' : t.id)}
+                data-testid={`tab-${t.id}`}
+              >
                 {t.label}
               </button>
             ))}
           </div>
+          {OUTPUTS.some((o) => o.id === tab) && (
+            <div className="subtabs" role="tablist" aria-label="תוצרים">
+              {OUTPUTS.map((o) => (
+                <button key={o.id} type="button" role="tab" aria-selected={tab === o.id} onClick={() => openTab(o.id)} data-testid={`tab-${o.id}`}>
+                  {stageOf(o.id === 'video' ? 'clip' : o.id === 'print' ? 'print' : 'render').num} {o.label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="side-scroll">
             {draftOffer && (
               <DraftNotice
@@ -356,7 +387,6 @@ export function Studio() {
                   <button type="button" className="reset" disabled={!changed(['generator', 'bare'])} onClick={() => reset('shape')} data-testid="reset-shape">
                     איפוס הצורה
                   </button>
-                  {shown && bare && shown.generator.type === 'sweep' && <SectionControl recipe={shown as Sweep} />}
                 </div>
                 <ParamsPanel recipe={recipe} />
               </>
@@ -384,10 +414,16 @@ export function Studio() {
                     <RecipeLoader />
                   </div>
                 </section>
+                <LibraryPanel onNeedSave={() => setTab('save')} />
               </>
             )}
             {tab === 'print' && <PrintPanel />}
-            {tab === 'library' && <LibraryPanel onNeedSave={() => setTab('save')} />}
+            {tab === 'library' && (
+              <>
+                <SavePanel />
+                <LibraryPanel onNeedSave={() => setTab('save')} />
+              </>
+            )}
           </div>
         </aside>
       </main>

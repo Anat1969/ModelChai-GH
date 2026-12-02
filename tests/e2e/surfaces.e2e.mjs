@@ -139,7 +139,7 @@ try {
     check(`${c.id}: the realistic level and its cameras never rebuild`, builds1 === builds0 && version1 === version0, `builds ${builds0} → ${builds1}, version ${version0} → ${version1}`)
 
     // ---------- 5. The print file: closed, at size, with a printable wall ----------
-    await page.click('[data-testid=tab-print]')
+    await page.click('[data-testid=tab-outputs]').then(() => page.click('[data-testid=tab-print]'))
     const t0 = Date.now()
     await page.click('[data-testid=print-prepare]')
     await page.waitForSelector('[data-testid=print-report]', { timeout: 180000 })

@@ -1027,7 +1027,7 @@ textarea.code {
 }
 .sidetabs {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   border-block-end: 1px solid var(--line);
   position: sticky;
   inset-block-start: 0;
@@ -1040,6 +1040,57 @@ textarea.code {
   background: transparent;
   border-block-end: 3px solid transparent;
   padding-inline: 4px;
+}
+/* The outputs share one tab; their own row sits under it (DECISIONS.md 163). */
+.subtabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block-end: 1px solid var(--hairline);
+  background: var(--panel);
+}
+.subtabs button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  border-block-end: 2px solid transparent;
+  font-size: 14px;
+  padding-inline: 4px;
+}
+.subtabs button[aria-selected='true'] {
+  border-block-end-color: var(--black);
+  font-weight: 600;
+}
+/* Folded groups of sliders, and the view's finer tools. */
+details.pgroup,
+details.viewmore {
+  border-block-start: 1px solid var(--hairline);
+}
+details.pgroup > summary,
+details.viewmore > summary {
+  cursor: pointer;
+  display: list-item;
+  padding-block: 10px;
+  font-weight: 600;
+  font-size: 15px;
+}
+details.pgroup > fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+details.pgroup > fieldset > legend {
+  display: none;
+}
+.viewmore-body {
+  display: grid;
+  gap: 10px;
+  padding-block-end: 10px;
+}
+.viewmore-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
 }
 .tabhead {
   display: flex;
