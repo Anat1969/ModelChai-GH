@@ -419,8 +419,17 @@ try {
   await fresh.click('[data-testid=draft] button')
   await modelReady(fresh)
   const restored = Number(await fresh.$eval('[data-testid=param-R]', (el) => el.value))
-  const notice = await fresh.textContent('[data-testid=notice]')
+  await fresh.waitForSelector('[data-testid=draft-changes]', { timeout: 30000 })
+  const notice = await fresh.textContent('[data-testid=draft-notice]')
+  const changes = await fresh.$$eval('[data-testid=draft-changes] li', (els) => els.map((e) => e.textContent))
   check('an unsaved change survives a reload as a local draft', restored === rDraft && /טיוטה מקומית/.test(notice), `R ${restored} / ${rDraft}`)
+  // DECISIONS.md 160: the draft says what it changed against its version, and can be thrown away.
+  check('the draft lists what it changed, against the saved version', changes.length === 1 && /רדיוס/.test(changes[0]), changes.join(' | '))
+  await fresh.click('[data-testid=draft-discard]')
+  await modelReady(fresh)
+  const discarded = Number(await fresh.$eval('[data-testid=param-R]', (el) => el.value))
+  const left = await fresh.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('mathcreator-drafts') ?? '{}')).length)
+  check('throwing the draft away returns to the saved version and leaves no draft', discarded === rDraft - 3 && left === 0 && !(await fresh.$('[data-testid=draft-notice]')), `R ${discarded}, ${left} drafts`)
 
   // ---------- reset to the ideal state ----------
   await open(fresh, `#/studio?v=${v1.id}`)
