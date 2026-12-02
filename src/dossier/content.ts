@@ -8,6 +8,7 @@ import type { Reading } from '../data/library'
 import { visualPrompt } from '../prompt/visualPrompt'
 import type { BuiltRecipe } from '../recipe/schema'
 import { siteWords } from '../scene/sun'
+import { stageOf } from '../journey/stages'
 
 /** A recipe the engine builds: a sweep or a parametric surface. */
 type Built = BuiltRecipe
@@ -103,7 +104,6 @@ const STEP_NAMES: Record<DossierStage, { label: string; question: string }> = {
 }
 const ORDER: DossierStage[] = ['concept', 'recipe', 'bare', 'realistic', 'render', 'print']
 
-const pad = (n: number) => String(n).padStart(2, '0')
 const firstSentence = (s: string) => s.split(/(?<=[.!?])\s/)[0]!.trim()
 const dateHe = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -200,7 +200,7 @@ export function buildDossier(input: DossierInput): Dossier {
       : ['עוד לא הוכן קובץ הדפסה. ההדפסה היא הבדיקה האמיתית: גוף סגור, עובי דופן וקנה מידה.'],
   }
   const journey: JourneyStep[] = [...ORDER].reverse().map((stage) => ({
-    num: pad(ORDER.indexOf(stage) + 1),
+    num: stageOf(stage).num,
     stage,
     label: STEP_NAMES[stage].label,
     question: STEP_NAMES[stage].question,
@@ -245,7 +245,7 @@ export const METHOD: MethodSection[] = [
   },
   {
     title: 'שש תחנות, מהרעיון לביצוע',
-    pairs: ORDER.map((s, i) => ({ label: `${pad(i + 1)} ${STEP_NAMES[s].label}`, value: STEP_NAMES[s].question })),
+    pairs: ORDER.map((s) => ({ label: `${stageOf(s).num} ${STEP_NAMES[s].label}`, value: STEP_NAMES[s].question })),
   },
   {
     title: 'התרגום בין העולמות',

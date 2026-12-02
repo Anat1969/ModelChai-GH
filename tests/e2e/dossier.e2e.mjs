@@ -283,7 +283,7 @@ const [docDl] = await Promise.all([page.waitForEvent('download', { timeout: 6000
 const zip = unzipSync(new Uint8Array(readFileSync(await docDl.path())))
 const xml = strFromU8(zip['word/document.xml'])
 const media = Object.keys(zip).filter((k) => k.startsWith('word/media/')).length
-check('the Word file is right to left, editable text, with the pictures', xml.includes('<w:bidi/>') && xml.includes('צורות הזיקוק') && xml.includes('06 הדפסה') && media >= 4, `${media} images, ${Date.now() - t} ms, ${docDl.suggestedFilename()}`)
+check('the Word file is right to left, editable text, with the pictures', xml.includes('<w:bidi/>') && xml.includes('צורות הזיקוק') && xml.includes('08 הדפסה') && media >= 4, `${media} images, ${Date.now() - t} ms, ${docDl.suggestedFilename()}`)
 
 // Kept in the collection, with a share link
 await page.click('[data-testid=dossier-save]')

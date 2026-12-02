@@ -53,7 +53,7 @@ describe('dossier content', () => {
   it('walks the way back: from the print to the concept', () => {
     const d = buildDossier(input())
     expect(d.journey.map((s) => s.stage)).toEqual(['print', 'render', 'realistic', 'bare', 'recipe', 'concept'])
-    expect(d.journey.map((s) => s.num)).toEqual(['06', '05', '04', '03', '02', '01'])
+    expect(d.journey.map((s) => s.num)).toEqual(['08', '07', '06', '05', '05', '02'])
   })
 
   it('orders the forms of distillation from the tightest to the widest', () => {
@@ -112,7 +112,7 @@ describe('dossier Word file', () => {
     expect(xml).toContain('<w:bidi/>')
     expect(xml).toContain('<w:rtl/>')
     expect(xml).toContain('w:w="11906"')
-    for (const t of [d.title, 'צורות הזיקוק', 'הדרך לאחור', 'השיטה', 'משפט מחבר.', '06 הדפסה', '01 מושג']) expect(xml).toContain(t)
+    for (const t of [d.title, 'צורות הזיקוק', 'הדרך לאחור', 'השיטה', 'משפט מחבר.', '08 הדפסה', '02 מושג']) expect(xml).toContain(t)
     // Cover, render (h1 has no bytes, so only h2), realistic, bare, and the first and last version.
     expect(xml.match(/<w:drawing>/g)?.length).toBe(6)
   })

@@ -577,7 +577,10 @@ try {
   })
   check('the metrics are on the right, the model in the middle, the tools on the left', layout.order)
   check('no button sits on the model: the path is under it', layout.inside === 0 && layout.under, `${layout.inside} buttons on the model`)
-  check('the path runs 01–06 in the collection\'s order', layout.steps.slice(0, 6).join(',') === 'bare,realistic,freeze,clip,render,print', layout.steps.join(' → '))
+  check('the path runs in the collection\'s order', layout.steps.slice(0, 6).join(',') === 'bare,realistic,freeze,clip,render,print', layout.steps.join(' → '))
+  // One numbering (DECISIONS.md 161): each step carries the number of its stage in the project's path.
+  const nums = await fresh.$$eval('[data-testid=pathbar] .path-steps > li[data-step]', (els) => els.slice(0, 6).map((li) => li.querySelector('.step-num')?.textContent))
+  check('the path\'s steps carry the project path\'s stage numbers', nums.join(',') === '05,06,07,07,07,08', nums.join(','))
   check('the clip\'s timeline reads 1 s bare, 2 s blend, 1 s realistic', layout.phases.join(',') === '1,2,1', layout.phases.join(' | '))
   check('the studio fits the screen without scrolling', !layout.scroll)
 

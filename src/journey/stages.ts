@@ -223,6 +223,26 @@ export const STAGES: StageDef[] = [
   },
 ]
 
+/**
+ * One numbering in the whole app (DECISIONS.md 161): every step a screen shows (the studio's path, the
+ * collection, the project document) carries the number of the stage of the path it belongs to.
+ */
+export const STEP_STAGE = {
+  concept: 'concept',
+  recipe: 'model',
+  bare: 'model',
+  realistic: 'environment',
+  freeze: 'illustration',
+  clip: 'illustration',
+  render: 'illustration',
+  print: 'production',
+} as const satisfies Record<string, StageId>
+export type StepKey = keyof typeof STEP_STAGE
+export function stageOf(step: StepKey): { num: string; title: string } {
+  const s = STAGES.find((x) => x.id === STEP_STAGE[step])!
+  return { num: s.num, title: s.title }
+}
+
 export const stageById = (id: string): StageDef | undefined => STAGES.find((s) => s.id === (OLD_STAGE[id] ?? id))
 
 /** A value of the journey by its dotted path. */

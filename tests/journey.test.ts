@@ -202,3 +202,18 @@ describe('fresh version', () => {
     expect(isStale('a1', null)).toBe(false)
   })
 })
+
+import { STEP_STAGE, stageOf, STAGES as PATH } from '../src/journey/stages'
+import { STAGES as COLLECTION } from '../src/data/collection'
+
+describe('one numbering (DECISIONS.md 161)', () => {
+  it('every step shown anywhere carries a stage number of the project path', () => {
+    const nums = PATH.map((s) => s.num)
+    for (const k of Object.keys(STEP_STAGE) as (keyof typeof STEP_STAGE)[]) expect(nums).toContain(stageOf(k).num)
+    expect(COLLECTION.map((s) => stageOf(s.id).num)).toEqual(['02', '05', '05', '06', '07', '08'])
+  })
+  it('the numbers never go backwards along the studio path', () => {
+    const order = (['bare', 'realistic', 'freeze', 'clip', 'render', 'print'] as const).map((k) => Number(stageOf(k).num))
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+  })
+})

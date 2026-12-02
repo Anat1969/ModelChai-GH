@@ -13,6 +13,7 @@ import { download } from '../download'
 import { navigate } from '../router'
 import { useStudio } from '../store'
 import { PathStatus } from './pathSlot'
+import { stageOf } from '../../journey/stages'
 
 type State =
   | { status: 'idle' }
@@ -59,7 +60,7 @@ export function FreezeControl({ mode = 'freeze' }: { mode?: keyof typeof MODES }
   return (
     <div className="step-control" data-testid={id} data-status={state.status}>
       <button type="button" onClick={run} disabled={!ready || busy} data-testid={`${id}-view`} title={m.title}>
-        <span className="step-num">{mode === 'freeze' ? '03' : '05'}</span> {busy ? state.step : m.label}
+        <span className="step-num">{stageOf(mode === 'freeze' ? 'freeze' : 'render').num}</span> {busy ? state.step : m.label}
       </button>
       {state.status !== 'idle' && !busy && (
         <PathStatus>
