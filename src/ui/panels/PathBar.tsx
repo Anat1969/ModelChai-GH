@@ -14,6 +14,7 @@ import { clipPhases, QUARTER } from '../../capture/clip'
 import { buildPath } from '../../capture/path'
 import { planSeconds } from '../../capture/shots'
 import { num } from '../format'
+import { stageOf } from '../../journey/stages'
 
 /**
  * Step 04 in time: what each second of the clip shows, and where the chosen views fall (DECISIONS.md 116).
@@ -33,7 +34,7 @@ function ClipTimeline() {
   return (
     <div className="cliptime" data-testid="cliptime" data-seconds={seconds}>
       <span className="cliptime-title">
-        <span className="step-num">04</span> מסלול הסרטון, <span className="num">{s1(seconds)}</span> שניות:
+        <span className="step-num">{stageOf('clip').num}</span> מסלול הסרטון, <span className="num">{s1(seconds)}</span> שניות:
       </span>
       <div className="cliptime-bar" role="img" aria-label={`${phases.map((p) => `${p.label} ${s1(p.seconds)} שניות`).join(', ')}. ${motion}`}>
         {phases.map((p) => (
@@ -65,12 +66,12 @@ export function PathBar({ onPrint, onVideo }: { onPrint: () => void; onVideo?: (
         <ol className="path-steps">
           <li data-step="bare">
             <button type="button" aria-pressed={bare} disabled={recording} data-testid="level-bare" onClick={() => set('level', 'bare')}>
-              <span className="step-num">01</span> ערום
+              <span className="step-num">{stageOf('bare').num}</span> ערום
             </button>
           </li>
           <li data-step="realistic">
             <button type="button" aria-pressed={!bare} disabled={recording} data-testid="level-realistic" onClick={() => set('level', 'realistic')}>
-              <span className="step-num">02</span> ריאליסטי
+              <span className="step-num">{stageOf('realistic').num}</span> ריאליסטי
             </button>
           </li>
           <li data-step="freeze">
@@ -85,7 +86,7 @@ export function PathBar({ onPrint, onVideo }: { onPrint: () => void; onVideo?: (
           <li data-step="print">
             <div className="step-control">
               <button type="button" onClick={onPrint} data-testid="open-print">
-                <span className="step-num">06</span> הדפסה
+                <span className="step-num">{stageOf('print').num}</span> הדפסה
               </button>
             </div>
           </li>

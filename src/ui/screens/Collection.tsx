@@ -13,10 +13,10 @@ import { useOnReturn } from '../freshness'
 import { EmailLogin } from '../panels/EmailLogin'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
+import { stageOf } from '../../journey/stages'
 
 const when = (iso: string) => new Date(iso).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })
 const CAMERA_LABEL: Record<string, string> = { eye_level_oblique: 'גובה עיניים', aerial: 'מבט על', inside: 'בפנים', courtyard: 'מהחצר' }
-const pad = (n: number) => String(n).padStart(2, '0')
 
 function StillCard({ item, number, onRemove, setStatus }: { item: LibraryItem; number: number | null; onRemove: () => void; setStatus: (s: string) => void }) {
   const [busy, setBusy] = useState(false)
@@ -113,7 +113,7 @@ export function CollectionScreen() {
       <header className="screen">
         <span className="eyebrow">קולקציה · {recipe ? [recipe.concept.name_he, recipe.concept.name].join(' · ') : (data?.project.concept ?? '')}</span>
         <h1>{title}</h1>
-        <p className="lead">הדרך של המושג ממופשט לפיגורטיבי, בשישה שלבים. כל מבט קפוא נשמר בשלב שלו, עם הגרסה ונקודת המבט שיצרו אותו.</p>
+        <p className="lead">הדרך של המושג ממופשט לפיגורטיבי, בשש תחנות. המספר של כל תחנה הוא השלב שלה במסלול הפרויקט. כל מבט קפוא נשמר בשלב שלו, עם הגרסה ונקודת המבט שיצרו אותו.</p>
         {data && (
           <div className="toolbar compact">
             {data.latest && (
@@ -158,13 +158,13 @@ export function CollectionScreen() {
         <>
           <nav className="journey-steps" aria-label="שלבי התהליך">
             <ol>
-              {STAGES.map((s, i) => (
+              {STAGES.map((s) => (
                 <li key={s.id} data-filled={count(s.id) > 0}>
                   <a
                     href={`#/collection?p=${data.project.id}`}
                     onClick={(e) => (e.preventDefault(), document.getElementById(`stage-${s.id}`)?.scrollIntoView({ behavior: 'smooth' }))}
                   >
-                    <span className="num">{pad(i + 1)}</span> {s.label} <span className="num">({count(s.id)})</span>
+                    <span className="num">{stageOf(s.id).num}</span> {s.label} <span className="num">({count(s.id)})</span>
                   </a>
                 </li>
               ))}
@@ -175,10 +175,10 @@ export function CollectionScreen() {
           </p>
 
           <ol className="journey" data-testid="collection">
-            {STAGES.map((s, i) => (
+            {STAGES.map((s) => (
               <li key={s.id} id={`stage-${s.id}`} className="journey-stage" data-testid={`stage-${s.id}`} data-count={count(s.id)}>
                 <header>
-                  <span className="journey-num">{pad(i + 1)}</span>
+                  <span className="journey-num">{stageOf(s.id).num}</span>
                   <h2>{s.label}</h2>
                   <p className="hint">{s.why}</p>
                 </header>

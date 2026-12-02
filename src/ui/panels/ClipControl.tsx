@@ -7,6 +7,7 @@ import { download } from '../download'
 import { cancelClip, makeClip, useClip } from '../clipRun'
 import { useStudio } from '../store'
 import { PathStatus } from './pathSlot'
+import { stageOf } from '../../journey/stages'
 
 export function ClipControl({ onViews }: { onViews?: () => void }) {
   const ready = useStudio((s) => !!s.result && !s.building && !s.recording)
@@ -17,7 +18,7 @@ export function ClipControl({ onViews }: { onViews?: () => void }) {
     <div className="step-control clip-step" data-testid="clip" data-status={state.status}>
       <div className="clip-buttons">
         <button type="button" onClick={() => void makeClip()} disabled={!ready || busy} data-testid="make-clip" title="סרטון לאורך המבטים שנבחרו, ובלי מבטים: סיבוב רבע של ארבע שניות. המודל עובר מערום לריאליסטי">
-          <span className="step-num">04</span> {busy ? `${state.step}, ${state.progress}%` : 'סרטון'}
+          <span className="step-num">{stageOf('clip').num}</span> {busy ? `${state.step}, ${state.progress}%` : 'סרטון'}
         </button>
         {busy && (
           <button type="button" onClick={cancelClip} data-testid="cancel-clip">
