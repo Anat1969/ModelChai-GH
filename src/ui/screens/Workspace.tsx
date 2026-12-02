@@ -22,6 +22,7 @@ import { DropZone } from '../panels/DropZone'
 import { EmailLogin } from '../panels/EmailLogin'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
+import { ProjectBar } from '../ProjectBar'
 import { SuggestView } from './Learn'
 
 const STATE_WORD = { done: 'הושלם', partial: 'חלקי', empty: 'ריק' } as const
@@ -217,6 +218,7 @@ export function Workspace() {
   return (
     <div className="wrap">
       <TopNav crumbs={[{ label: 'פרויקטים', to: 'projects' }, { label: name, to: 'project', params: projectId ? { p: projectId } : undefined }, { label: stage.title }]} />
+      <ProjectBar projectId={projectId} beforeLeave={flush} />
       <header className="screen jw-head">
         <span className="eyebrow">פרויקט · {state ? `${doneCount(state)} מתוך 9 שלבים הושלמו` : ''}</span>
         <h1>{name}</h1>
@@ -225,25 +227,6 @@ export function Workspace() {
             {latest && (
               <button type="button" className="primary" onClick={() => (void flush(), navigate('studio', { v: latest.id, produce: '1' }))} data-testid="produce-from-project" title="מבטים, הדמיות, סרטון, קובץ הדפסה, פרשנות ופוסט, בלי לחיצות נוספות. מה שכבר קיים לא נעשה שוב.">
                 הפקה אוטומטית
-              </button>
-            )}
-            <button type="button" onClick={() => (void flush(), navigate('article', { p: projectId! }))} data-testid="open-article">
-              המאמר{gaps ? ` (${gaps} חסרים)` : ''}
-            </button>
-            {latest && (
-              <button type="button" onClick={() => toStudio()}>
-                סטודיו
-              </button>
-            )}
-            <button type="button" className="quiet" onClick={() => navigate('collection', { p: projectId! })}>
-              קולקציה
-            </button>
-            <button type="button" onClick={() => (void flush(), navigate('poster', { p: projectId! }))} data-testid="open-poster">
-              פלייר לתערוכה
-            </button>
-            {latest && (
-              <button type="button" className="quiet" onClick={() => navigate('dossier', { p: projectId! })}>
-                מסמך הפרויקט
               </button>
             )}
           </div>
