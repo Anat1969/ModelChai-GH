@@ -12,6 +12,7 @@ import { buildSurface, buildSurfaceClosedMesh } from '../surface/build'
 import { buildTiling, buildTilingClosedMesh } from '../tiling/build'
 import { prepareTilingPrint } from './printTiling'
 import { validateRecipe } from '../../recipe/rules'
+import { INTEGRAL_DEFAULTS, integralSolid, type IntegralFacts } from './integral'
 
 export type ExportFormat = 'obj' | 'stl' | 'glb' | 'json'
 
@@ -103,4 +104,26 @@ export async function printFiles(input: unknown, opts: PrintOptions): Promise<Pr
     stl: { filename: `${base}.stl`, mime: EXPORT_MIME.stl, bytes: writeStl(mesh, title) },
     threeMf: { filename: `${base}.3mf`, mime: 'model/3mf', bytes: await write3mf(mesh, title) },
   }
+}
+
+/** Bambu Lab P2S build volume, mm: the exhibition printer (MozeonTlatMemad-GH). */
+export const INTEGRAL_BED_MM = 256
+
+export interface IntegralFile extends ExportFile {
+  facts: IntegralFacts
+}
+
+/** The integral under the Riemann curve as one closed solid, 100 × 40 mm, ready for Bambu Studio (DECISIONS.md 154). */
+export function integralFile(input: unknown): IntegralFile | { error: string } {
+  const parsed = parseRecipe(input)
+  if (!parsed.ok) return { error: 'המתכון לא עומד בסכמה, ולכן אי אפשר לייצא אותו' }
+  const g = parsed.recipe.generator
+  if (g.type !== 'tiling' || g.params.pattern !== 'riemann_walls')
+    return { error: 'האינטגרל נבנה מהעקומה של סכום רימן. פתחו מודל של סכום רימן ונסו שוב' }
+  const { mesh, facts } = integralSolid(g.params, INTEGRAL_DEFAULTS)
+  if (facts.heightMaxMm > INTEGRAL_BED_MM)
+    return {
+      error: `הגג מגיע ל-${Math.round(facts.heightMaxMm)} מ"מ, גבוה מ-${INTEGRAL_BED_MM} מ"מ של המדפסת. הורידו את גובה השיא או האריכו את השורה`,
+    }
+  return { filename: 'integral_model.stl', mime: EXPORT_MIME.stl, bytes: writeStl(mesh, 'Integral under f(x), mm, Z up, 100 x 40'), facts }
 }

@@ -1,5 +1,5 @@
 /**
- * Automatic production (DECISIONS.md 155): from a built model to an exhibition package, with no clicks.
+ * Automatic production (DECISIONS.md 157): from a built model to an exhibition package, with no clicks.
  * The steps run in a fixed order. Each one first looks at what the project already holds and skips what is
  * there, so running again (or "המשך" after a reload) never doubles anything. A step that fails is marked with
  * its reason; the others go on.

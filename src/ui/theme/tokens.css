@@ -7,6 +7,10 @@
  *   grey 2 #a3a3a3   lines and dividers (never text)
  *   grey 3 #4a4a4a   secondary text, 8.9:1 on white
  *   black  #111111   text, the selected state, the continuous edge
+ *
+ * Two colors with one role each (DECISIONS.md 154), and nowhere else:
+ *   integral #c8741a  the space under f(x): what the print holds
+ *   marker   #ffe45c  the one insight on a panel, as a highlighter would mark it
  */
 :root {
   --white: #ffffff;
@@ -30,6 +34,10 @@
   --error: var(--black);
   --error-bg: var(--white);
   --stage: var(--grey-1);
+  --integral: #c8741a;
+  --integral-fill: #f6dcb8;
+  --marker: #ffe45c;
+  --marker-ink: #111111;
 
   --f-display: 'IBM Plex Sans Hebrew', 'Assistant', 'Segoe UI', Arial, sans-serif;
   --f-body: 'IBM Plex Sans Hebrew', 'Assistant', 'Segoe UI', Arial, sans-serif;
@@ -53,6 +61,10 @@
     --grey-2: #6b6b6b;
     --grey-3: #bdbdbd;
     --black: #f5f5f5;
+    --integral: #f0a44c;
+    --integral-fill: #4a3218;
+    --marker: #8a7300;
+    --marker-ink: #ffffff;
     color-scheme: dark;
   }
 }
@@ -63,5 +75,9 @@
   --grey-2: #6b6b6b;
   --grey-3: #bdbdbd;
   --black: #f5f5f5;
+  --integral: #f0a44c;
+  --integral-fill: #4a3218;
+  --marker: #8a7300;
+  --marker-ink: #ffffff;
   color-scheme: dark;
 }

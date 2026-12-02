@@ -370,7 +370,7 @@ await page.waitForSelector('[data-testid=metric-why]', { timeout: 60000 })
 check('in the studio, every metric opens to what it measures and how it helps decide', (await page.$$('[data-testid=metric-why]')).length >= 8)
 check('in the studio, the view has navigation controls', (await page.$$('.nav-controls button, [data-testid^=nav-]')).length >= 6)
 
-// 6b. Automatic production (DECISIONS.md 155): from the first version to a package, with no click.
+// 6b. Automatic production (DECISIONS.md 157): from the first version to a package, with no click.
 const counts = () => ({
   stills: lib('still').filter((r) => r.stage !== 'render').length,
   renders: lib('still').filter((r) => r.stage === 'render').length,
@@ -490,7 +490,7 @@ const flyer = await page.evaluate(() => ({
   acc: getComputedStyle(document.querySelector('.pf-page')).getPropertyValue('--acc'),
 }))
 check('the flyer stands on the project: title, the model line in the image\'s corner, four properties of the model, a code to the video', flyer.t1 && flyer.t2 && flyer.items === 4 && flyer.line && flyer.qr && !!flyer.label, JSON.stringify(flyer))
-// The model's line is a small box in the corner; it never covers the photograph (DECISIONS.md 154).
+// The model's line is a small box in the corner; it never covers the photograph (DECISIONS.md 156).
 const lineShare = await page.evaluate(() => {
   const box = document.querySelector('[data-testid=pf-line-box]')?.getBoundingClientRect(), img = document.querySelector('.pf-image').getBoundingClientRect()
   return box ? (box.width * box.height) / (img.width * img.height) : 1

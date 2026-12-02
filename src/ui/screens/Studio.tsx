@@ -216,7 +216,7 @@ export function Studio() {
     if (t === 'scene') set('level', 'realistic')
   }
   // A step of the work path can open the studio on its tool, e.g. ?tab=print (DECISIONS.md 103).
-  // "?produce=1": the automatic production starts once the model is on screen (DECISIONS.md 155).
+  // "?produce=1": the automatic production starts once the model is on screen (DECISIONS.md 157).
   const produceParam = useParam('produce')
   const ready = !!result && !!project
   useEffect(() => {

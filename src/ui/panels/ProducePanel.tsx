@@ -1,5 +1,5 @@
 /**
- * The automatic production's card (DECISIONS.md 155): one line per step, with its state and what came out.
+ * The automatic production's card (DECISIONS.md 157): one line per step, with its state and what came out.
  * It runs by itself after a concept is built in a project; "הפקה אוטומטית" runs it again and fills only what is
  * missing. The card can be closed; the work goes on.
  */

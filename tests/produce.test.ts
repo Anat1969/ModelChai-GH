@@ -1,4 +1,4 @@
-/** The automatic production's plan (DECISIONS.md 155): only what is missing for this version is made. */
+/** The automatic production's plan (DECISIONS.md 157): only what is missing for this version is made. */
 import { describe, expect, it } from 'vitest'
 import { missing, PRESETS, RENDER_PRESETS, STEPS } from '../src/auto/plan'
 import type { LibraryItem } from '../src/data/library'
