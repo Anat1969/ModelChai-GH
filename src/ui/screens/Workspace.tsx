@@ -222,7 +222,12 @@ export function Workspace() {
         <h1>{name}</h1>
         {work && (
           <div className="toolbar compact">
-            <button type="button" className="primary" onClick={() => (void flush(), navigate('article', { p: projectId! }))} data-testid="open-article">
+            {latest && (
+              <button type="button" className="primary" onClick={() => (void flush(), navigate('studio', { v: latest.id, produce: '1' }))} data-testid="produce-from-project" title="מבטים, הדמיות, סרטון, קובץ הדפסה, פרשנות ופוסט, בלי לחיצות נוספות. מה שכבר קיים לא נעשה שוב.">
+                הפקה אוטומטית
+              </button>
+            )}
+            <button type="button" onClick={() => (void flush(), navigate('article', { p: projectId! }))} data-testid="open-article">
               המאמר{gaps ? ` (${gaps} חסרים)` : ''}
             </button>
             {latest && (

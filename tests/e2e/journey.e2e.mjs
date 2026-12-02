@@ -370,6 +370,34 @@ await page.waitForSelector('[data-testid=metric-why]', { timeout: 60000 })
 check('in the studio, every metric opens to what it measures and how it helps decide', (await page.$$('[data-testid=metric-why]')).length >= 8)
 check('in the studio, the view has navigation controls', (await page.$$('.nav-controls button, [data-testid^=nav-]')).length >= 6)
 
+// 6b. Automatic production (DECISIONS.md 153): from the first version to a package, with no click.
+const counts = () => ({
+  stills: lib('still').filter((r) => r.stage !== 'render').length,
+  renders: lib('still').filter((r) => r.stage === 'render').length,
+  clips: lib('clip').length,
+  prints: lib('print').length,
+  readings: lib('reading').length,
+  posts: lib('post').length,
+})
+const produceStarted = Date.now()
+await page.waitForSelector('[data-testid=produce][data-running=true]', { timeout: 60000 })
+await page.waitForSelector('[data-testid=produce][data-running=false]', { timeout: 1500000 })
+const produced = { ...counts(), drafted: !!project()?.article?.drafted, link: !!project()?.journey?.production?.link }
+// The article is not drafted here: it composes itself from what the later steps add.
+const produceSteps = await page.$$eval('[data-testid=produce] li', (els) => els.map((e) => `${e.dataset.step}:${e.dataset.status}`))
+check(
+  'a concept built in a project becomes a package with no further click',
+  produced.stills >= 6 && produced.renders === 2 && produced.clips === 1 && produced.prints === 1 && produced.readings === 1 && produced.posts === 1 && !produced.drafted,
+  `${JSON.stringify(produced)} in ${Math.round((Date.now() - produceStarted) / 1000)} s; ${produceSteps.join(' ')}`,
+)
+check('the clip gets a share link, which the flyer turns into a code', produced.link)
+await page.screenshot({ path: shots + 'produce-done.png' })
+await page.click('[data-testid=produce-run]')
+await page.waitForSelector('[data-testid=produce][data-running=true]', { timeout: 10000 }).catch(() => null)
+await page.waitForSelector('[data-testid=produce][data-running=false]', { timeout: 300000 })
+const again = counts()
+check('running it again adds nothing that is already there', JSON.stringify(again) === JSON.stringify({ ...produced, drafted: undefined, link: undefined, ...again }) && again.stills === produced.stills && again.renders === produced.renders && again.clips === 1 && again.prints === 1, JSON.stringify(again))
+
 // 7–9. Environment, illustration, production
 await open(page, `#/project?p=${P}&s=environment`)
 await page.waitForSelector('[data-testid=f-environment-decisions]', { timeout: 30000 })
@@ -413,7 +441,8 @@ check('the article carries what was written on every step', typed.every((t) => t
 const heads = await page.$$eval('.ar-page .ar-h2', (els) => els.map((e) => e.textContent.replace(/^\d+\s*/, '')))
 check('the article tells the development in order', heads[0] === 'המושג המתמטי' && heads[1] === 'הידע שנלמד' && heads.indexOf('מהמילים לתמונה') < heads.indexOf('המודל') && heads.indexOf('התוצאה') > heads.indexOf('לייצור ולהצגה'), heads.join(' > '))
 const gaps = await page.$$eval('[data-testid=article-gaps] li', (els) => els.map((e) => e.textContent))
-check('missing material is marked, not invented', gaps.some((g) => /מבט ערום/.test(g)) && gaps.some((g) => /קובץ הדפסה/.test(g)) && !/חסר/.test(text), gaps.join(' | '))
+// The automatic production made the views and the print file, so only what a person writes is left missing.
+check('missing material is marked, not invented: the production filled the images and the print file', gaps.length >= 1 && !gaps.some((g) => /מבט ערום|קובץ הדפסה/.test(g)) && !/חסר/.test(text), gaps.join(' | '))
 const ratios = await page.$$eval('.ar-page .ar-fig img', (els) => els.map((e) => Math.abs(e.naturalWidth / e.naturalHeight - e.clientWidth / e.clientHeight)))
 check('images keep their own proportions', ratios.length >= 4 && ratios.every((d) => d < 0.03), ratios.map((d) => d.toFixed(3)).join(','))
 await page.click('[data-testid=article-draft]')

@@ -25,6 +25,8 @@ import { ReadingPanel } from '../panels/ReadingPanel'
 import { LibraryPanel } from '../panels/LibraryPanel'
 import { PrintPanel } from '../panels/PrintPanel'
 import { PathBar } from '../panels/PathBar'
+import { ProducePanel } from '../panels/ProducePanel'
+import { produce } from '../../auto/produce'
 import { NavControls } from '../panels/NavControls'
 import { VideoPanel } from '../panels/VideoPanel'
 import { useShots } from '../shots'
@@ -214,6 +216,14 @@ export function Studio() {
     if (t === 'scene') set('level', 'realistic')
   }
   // A step of the work path can open the studio on its tool, e.g. ?tab=print (DECISIONS.md 103).
+  // "?produce=1": the automatic production starts once the model is on screen (DECISIONS.md 153).
+  const produceParam = useParam('produce')
+  const ready = !!result && !!project
+  useEffect(() => {
+    if (produceParam !== '1' || !ready) return
+    history.replaceState(null, '', location.hash.replace(/[?&]produce=1/, '').replace(/\?$/, ''))
+    void produce()
+  }, [produceParam, ready])
   const tabParam = useParam('tab')
   useEffect(() => {
     if (tabParam && SIDE_TABS.some((x) => x.id === tabParam)) openTab(tabParam as SideTab)
@@ -300,6 +310,7 @@ export function Studio() {
             </div>
             <NavControls />
             <PathBar onPrint={() => openTab('print')} onVideo={() => openTab('video')} />
+            {project && <ProducePanel />}
           </div>
         </div>
 
