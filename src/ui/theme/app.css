@@ -3822,3 +3822,210 @@ mark {
   border-inline-start: 3px solid var(--ink);
   padding-inline-start: 6px;
 }
+
+/* ---------- the exhibition and its essays (DECISIONS.md 158) ---------- */
+.ex-method-card,
+.ex-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 14px 16px;
+  box-shadow: 0 1px 0 var(--line), 0 6px 14px rgb(0 0 0 / 0.04);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.ex-method-card:hover,
+.ex-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 1px 0 var(--line), 0 10px 22px rgb(0 0 0 / 0.08);
+}
+.ex-method-card:active,
+.ex-card:active {
+  transform: translateY(1px);
+}
+.ex-method {
+  margin-block: var(--space-5);
+}
+.ex-method-card .ex-title {
+  font-size: 30px;
+}
+.ex-lead {
+  font-size: 17px;
+  color: var(--muted);
+  max-inline-size: 60ch;
+}
+.ex-family {
+  margin-block-end: var(--space-5);
+}
+.ex-family h2,
+.ex-method h2 {
+  font-size: 22px;
+  margin-block-end: var(--space-3);
+  border-block-end: 1px solid var(--line);
+  padding-block-end: 6px;
+}
+.ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-3);
+}
+.ex-line {
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  color: var(--ink);
+  background: var(--stage);
+}
+.ex-title {
+  font-weight: 600;
+  font-size: 19px;
+}
+.ex-latin {
+  font-family: var(--f-data);
+  font-size: 13px;
+  color: var(--muted);
+}
+.ex-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+.essay-wrap {
+  max-inline-size: 820px;
+  margin-inline: auto;
+}
+.essay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: 18px;
+  line-height: 1.7;
+}
+.essay-head h1 {
+  font-size: clamp(34px, 6vw, 52px);
+  line-height: 1.1;
+  margin: 4px 0 8px;
+}
+.essay-latin {
+  font-family: var(--f-data);
+  font-size: 0.4em;
+  font-weight: 400;
+  color: var(--muted);
+}
+.essay-sub {
+  font-size: 20px;
+  color: var(--muted);
+  margin: 0;
+}
+.essay-draft {
+  display: inline-block;
+  font-size: 14px;
+  border: 1px solid var(--ink);
+  padding: 2px 8px;
+  margin: 0 0 8px;
+}
+.essay-lead {
+  font-size: 21px;
+  line-height: 1.6;
+  margin: 0;
+}
+.essay-maxim {
+  margin: var(--space-3) 0 0;
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--ink);
+  font-size: 22px;
+  font-weight: 600;
+}
+.essay-section h2 {
+  font-size: 24px;
+  margin: var(--space-3) 0 var(--space-2);
+}
+.essay-section p {
+  margin: 0 0 var(--space-3);
+}
+.essay-line {
+  display: block;
+  inline-size: min(100%, 420px);
+  aspect-ratio: 3 / 2;
+  margin-block: var(--space-2) var(--space-3);
+  color: var(--ink);
+}
+.essay-points {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 var(--space-3);
+}
+.essay-points dt {
+  font-weight: 600;
+  font-size: 16px;
+}
+.essay-points dd {
+  margin: 0;
+  font-size: 17px;
+}
+.essay-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+.essay-photo {
+  margin: 0;
+}
+.essay-photo img {
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  display: block;
+  background: var(--stage);
+}
+.essay-photo figcaption {
+  font-size: 14px;
+  color: var(--muted);
+}
+.essay-metrics h3 {
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+.essay-metrics dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 6px 16px;
+  margin: 0;
+}
+.essay-metrics dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.essay-metrics dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.essay-question {
+  font-size: 22px;
+  font-weight: 600;
+  border-block: 1px solid var(--line);
+  padding-block: var(--space-3);
+  margin: 0;
+}
+.essay-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.essay-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block: var(--space-5);
+}
+@media print {
+  .topbar,
+  .essay-nav {
+    display: none;
+  }
+}

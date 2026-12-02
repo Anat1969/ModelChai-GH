@@ -16,6 +16,8 @@ export function buildBridge() {
     app: 'math-creator',
     version: 1,
     url: SITE,
+    exhibition: `${SITE}/#/exhibition`,
+    method_essay: `${SITE}/#/essay?id=method`,
     models: MODELS.map((m) => ({
       id: m.id,
       name_he: m.name_he,
@@ -26,6 +28,8 @@ export function buildBridge() {
       limits: m.limits,
       fit: { level: m.fit.level, word: FIT_WORD[m.fit.level], note: m.fit.note },
       url: `${SITE}/#/learn?m=${encodeURIComponent(m.id)}`,
+      // The concept's essay in the exhibition, open with no account (DECISIONS.md 158).
+      essay_url: `${SITE}/#/essay?id=${encodeURIComponent(m.id)}`,
       architecture: architectureOf(m.fit.example),
     })),
   }

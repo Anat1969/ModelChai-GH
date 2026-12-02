@@ -9,6 +9,7 @@ export const DEV_SESSION_URL = 'https://claude.ai/code/session_01NME4tEKTn9Q8JPN
 const LINKS: { route: Route; label: string }[] = [
   { route: 'learn', label: 'מושגים' },
   { route: 'projects', label: 'פרויקטים' },
+  { route: 'exhibition', label: 'התערוכה' },
 ]
 
 export interface Crumb {
