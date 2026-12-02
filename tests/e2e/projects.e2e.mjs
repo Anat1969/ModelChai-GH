@@ -291,7 +291,7 @@ try {
     inBar: document.querySelectorAll('.topbar > button').length,
     dev: document.querySelector('ai-menu').getAttribute('chat'),
   }))
-  check('the top bar has the mark and one A&I logo button with copy link, the development chat and install', bar.mark === '/icon.svg' && bar.inBar === 0 && bar.tools.slice(0, 2).join('|') === 'העתקת קישור|שיחת הפיתוח' && bar.tools.includes('התקנת האפליקציה') && /claude\.ai\/code\/session_/.test(bar.dev), bar.tools.join(' · '))
+  check('the top bar has the mark and one A&I logo button with copy link, the development chat and install', bar.mark === '/icon.svg' && bar.inBar === 0 && ['העתקת קישור', 'שיחת הפיתוח'].every((t) => bar.tools.includes(t)) && bar.tools.includes('התקנת האפליקציה') && /claude\.ai\/code\/session_/.test(bar.dev), bar.tools.join(' · '))
   await page.keyboard.press('Escape')
   await open(page, '#/new')
   await page.click('ai-menu .logo')

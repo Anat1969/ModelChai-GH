@@ -25,7 +25,7 @@ export interface PosterEdits {
   imageId?: string
   /** Tone of the page: dark ground with light text, or light ground with dark text. */
   tone?: 'dark' | 'light'
-  /** The model's line: a small box in the image's corner, or none. It never covers the image (DECISIONS.md 152). */
+  /** The model's line: a small box in the image's corner, or none. It never covers the image (DECISIONS.md 156). */
   line?: 'corner' | 'none'
 }
 
