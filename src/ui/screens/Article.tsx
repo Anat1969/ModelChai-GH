@@ -19,6 +19,7 @@ import { metricRows } from '../panels/MetricsPanel'
 import { publicationOf, publicationUrl, publishArticle, unpublish } from '../../data/publications'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
+import { ScreenIntro } from '../ScreenIntro'
 import { ProjectBar } from '../ProjectBar'
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -443,7 +444,7 @@ export function ArticleScreen() {
       <header className="screen">
         <span className="eyebrow">שלב 09 · מאמר לתערוכה</span>
         <h1>{article?.title ?? 'מאמר'}</h1>
-        <p className="lead">הסיפור של הפרויקט מהרעיון ועד התוצאה, מכל מה שנכתב ונוצר בשלבים. שום דבר לא נכתב במקום חומר שחסר: חלק חסר מסומן ומוביל לשלב שבו משלימים אותו.</p>
+        <ScreenIntro projectId={projectId} text={<>הסיפור של הפרויקט מהרעיון ועד התוצאה, מכל מה שנכתב ונוצר בשלבים. שום דבר לא נכתב במקום חומר שחסר: חלק חסר מסומן ומוביל לשלב שבו משלימים אותו.</>} />
       </header>
 
       {session?.status === 'needs-email' && <EmailLogin why="המאמר נבנה מהפרויקט שבחשבון." />}

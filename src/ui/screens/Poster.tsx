@@ -20,6 +20,7 @@ import { useOnReturn } from '../freshness'
 import { EmailLogin } from '../panels/EmailLogin'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
+import { ScreenIntro } from '../ScreenIntro'
 import { ProjectBar } from '../ProjectBar'
 import { PosterPage } from '../poster/PosterPage'
 
@@ -196,7 +197,7 @@ export function PosterScreen() {
       <header className="screen">
         <span className="eyebrow">שלב 9 · תיעוד לתערוכה</span>
         <h1>פלייר לתערוכה</h1>
-        <p className="lead">עמוד אחד בפורמט של עמוד מגזין: התמונה, הקו של המודל המתמטי עליה, הרעיון במשפט, וארבע תכונות של המודל עם מה שכל אחת עושה למרחב. כל מילה נלקחת מהפרויקט או מהאטלס, ואפשר לשכתב אותה כאן.</p>
+        <ScreenIntro projectId={projectId} text={<>עמוד אחד בפורמט של עמוד מגזין: התמונה, הקו של המודל המתמטי עליה, הרעיון במשפט, וארבע תכונות של המודל עם מה שכל אחת עושה למרחב. כל מילה נלקחת מהפרויקט או מהאטלס, ואפשר לשכתב אותה כאן.</>} />
       </header>
 
       {session?.status === 'needs-email' && <EmailLogin why="הפרויקטים שמורים בחשבון." />}

@@ -21,6 +21,7 @@ import type { Built, Sweep } from '../params'
 import { useStudio, type CameraPreset } from '../store'
 import { TopNav } from '../TopNav'
 import { ProjectBar } from '../ProjectBar'
+import { NextStep } from '../ScreenIntro'
 import { SavePanel } from '../panels/SavePanel'
 import { DevicePanel } from '../panels/DevicePanel'
 import { ReadingPanel } from '../panels/ReadingPanel'
@@ -273,6 +274,7 @@ export function Studio() {
         >
           איפוס למצב המקורי
         </button>
+        <NextStep projectId={project?.id} />
       </section>
 
       <main className="work">

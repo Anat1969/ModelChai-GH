@@ -12,6 +12,7 @@ import { LibraryView, type LibrarySource } from '../panels/LibraryView'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
 import { ProjectBar } from '../ProjectBar'
+import { NextStep } from '../ScreenIntro'
 
 export function LibraryScreen() {
   const projectId = useParam('p')
@@ -46,6 +47,7 @@ export function LibraryScreen() {
         <span className="eyebrow">ספרייה · {source ? [source.recipe.concept.name_he, source.recipe.concept.name].join(' · ') : project?.concept}</span>
         <h1>{title}</h1>
         {source?.recipe.narrative.maxim && <p className="lead">{source.recipe.narrative.maxim}</p>}
+        <NextStep projectId={projectId} />
         {source && (
           <div className="toolbar compact">
             <button type="button" onClick={() => navigate('studio', { v: source.versionId! })}>

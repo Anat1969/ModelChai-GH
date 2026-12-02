@@ -21,6 +21,7 @@ import { metricRows } from '../panels/MetricsPanel'
 import type { Built } from '../params'
 import { navigate, useParam } from '../router'
 import { TopNav } from '../TopNav'
+import { ScreenIntro } from '../ScreenIntro'
 import { ProjectBar } from '../ProjectBar'
 
 const CAMERA_LABEL: Record<string, string> = { eye_level_oblique: 'גובה עיניים', aerial: 'מבט על', inside: 'בפנים', courtyard: 'מהחצר' }
@@ -452,7 +453,7 @@ export function DossierScreen() {
       <header className="screen">
         <span className="eyebrow">מסמך פרויקט · {dossier?.concept ?? ''}</span>
         <h1>{title}</h1>
-        <p className="lead">פלייר ומסמך לשיתוף עם אדריכלים, מהסוף להתחלה: התמונה והמשפט, צורות הזיקוק של הידע, הדרך מההדפסה אל המושג, והשיטה. נבנה מהקולקציה ומתעדכן איתה.</p>
+        <ScreenIntro projectId={projectId} text={<>פלייר ומסמך לשיתוף עם אדריכלים, מהסוף להתחלה: התמונה והמשפט, צורות הזיקוק של הידע, הדרך מההדפסה אל המושג, והשיטה. נבנה מהקולקציה ומתעדכן איתה.</>} />
       </header>
 
       {session?.status === 'needs-email' && <EmailLogin why="המסמך נבנה מהקולקציה שבחשבון." />}
